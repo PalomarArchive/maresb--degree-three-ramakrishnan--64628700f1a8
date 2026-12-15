@@ -1,0 +1,33 @@
+{
+  "controls": {
+    "isolates_statement": true,
+    "rejects_extra_axiom": true,
+    "rejects_sorry": true,
+    "rejects_weaker_types": true
+  },
+  "lean": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "leanchecker": "replaying PublicationChecks\nreplaying RamakrishnanDescent\nreplaying RamakrishnanMain\nreplaying RamakrishnanTranscendence\nreplaying RamakrishnanBlocks\nreplaying RamakrishnanAnalytic\nreplaying RamakrishnanWedge\nreplaying RamakrishnanStatement",
+  "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "outputs": {
+    "PublicationChecks": "'Ramakrishnan.sextic_witness' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+    "RamakrishnanAnalytic": "",
+    "RamakrishnanBlocks": "",
+    "RamakrishnanDescent": "'Ramakrishnan.finite_descent' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Ramakrishnan.injectivity_of_number_field_detection' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+    "RamakrishnanMain": "'Ramakrishnan.ramakrishnan_degree3' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Ramakrishnan.real_rogers_transcendence' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Ramakrishnan.q23_transcendence' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Ramakrishnan.q23_statement_exact' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+    "RamakrishnanStatement": "",
+    "RamakrishnanTranscendence": "",
+    "RamakrishnanWedge": ""
+  },
+  "project": "d8a83e95f2784780115951f4e26343f0de305676",
+  "q23_sha256": "da61622fa2ea725f06f20dd41315251d9ad04a047238e97aa30c5686c7bd4098",
+  "sources": {
+    "PublicationChecks.lean": "4851179ff35ccc1d3595d2ae0a6a28f60c9f1d41e4509680db516d0de884772a",
+    "RamakrishnanAnalytic.lean": "a4b5f7de94bfcef9553b58dd68126003264ce0883076b0eedf56de1b7f670ae4",
+    "RamakrishnanBlocks.lean": "3ca710ca2ea5266f5ed8838d26816378a2b61a3a6d9a2b11fe9756c79fed05b1",
+    "RamakrishnanDescent.lean": "cd8c9c4ffc8382e999e93d5fa9c16ef9ec7ec13157bae201c52d54635b15af40",
+    "RamakrishnanMain.lean": "005a664500333a13e0a408df5890bad014608cebfc1301cff6263525fd835f4f",
+    "RamakrishnanStatement.lean": "425df8615c54bb825536114b80f0b6a4ecd5f463a99e839681a45fa4e01829b4",
+    "RamakrishnanTranscendence.lean": "bd135049ca9ecd208c53d846f0fe94ad6d1b91c6832d608ceb9234af950357ab",
+    "RamakrishnanWedge.lean": "44f04ee3cafcc641f8dafeec6259c27845a23c241755e1d699d6605a48478cf1"
+  }
+}
