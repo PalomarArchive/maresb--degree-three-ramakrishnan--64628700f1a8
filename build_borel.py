@@ -40,6 +40,7 @@ BOREL_APP_MODULES = [
     ("BorelPinch", HERE / "BorelPinch.lean", False),
     ("BorelSpan", HERE / "BorelSpan.lean", False),
     ("BorelPreBlochSymm", HERE / "BorelPreBlochSymm.lean", False),
+    ("BorelMotivicHedge", HERE / "BorelMotivicHedge.lean", False),
     ("BorelGTZCocycle", HERE / "BorelGTZCocycle.lean", False),
     ("BorelGL2Surj", HERE / "BorelGL2Surj.lean", False),
     ("RamakrishnanBorel", HERE / "RamakrishnanBorel.lean", False),

@@ -44,7 +44,7 @@ leanOptions = { warningAsError = true }
 name = "RamakrishnanBorel"
 roots = [
   "BorelInterface", "BorelUpstream", "BorelPinch", "BorelSpan",
-  "BorelPreBlochSymm", "BorelGTZCocycle", "BorelGL2Surj",
+  "BorelPreBlochSymm", "BorelMotivicHedge", "BorelGTZCocycle", "BorelGL2Surj",
   "RamakrishnanBorel", "ShortStatements",
 ]
 leanOptions = { warningAsError = true }
