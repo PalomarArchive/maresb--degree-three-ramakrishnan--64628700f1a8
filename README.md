@@ -1,10 +1,10 @@
-# Lean formalization of the degree-three Ramakrishnan conjecture
+# Lean formalization of Ramakrishnan's conjecture in degree three
 
 For every algebraic extension $K/\mathbb Q$ and every embedding $s\colon K\hookrightarrow\mathbb C$, this repository proves in Lean 4.34.1 that the normalized regulator $\mathcal R_s\colon \mathcal B(K)_{\mathbb Q}\to \mathbb C/\mathbb Q$ is injective and that every representative of $\mathcal R_s(\beta)$ is transcendental when $\beta\ne 0$. For $\beta_1,\ldots,\beta_r\in\mathcal B(K)_{\mathbb Q}$ with representatives $q_j$ and rational $c_j$, the sum $\sum_j c_j q_j$ is algebraic if and only if $\sum_j c_j\beta_j = 0$, if and only if $\sum_j c_j q_j$ is rational.
 
 The proof includes Borel's theorem in the form needed here: a class of the rational Bloch group of a number field is zero if its Bloch–Wigner volume vanishes at every embedding. No hypothesis is left open. The main results use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-Ramakrishnan's [Conjecture 7.1.2](https://doi.org/10.1090/conm/083/991982) concerns the algebraic closure of $\mathbb Q$. The theorem is its degree-three case, stated for the rational Bloch group and its regulator in place of $K_3$ and Beilinson's regulator. The repository does not treat that identification or the relation to Chern–Simons invariants of 3-manifolds. Equality of the two full regulators is a [conjecture of Dupont, Hain and Zucker](https://arxiv.org/pdf/alg-geom/9202023v2#page=4). Their imaginary parts are known to agree up to a nonzero rational factor. Neumann and Yang [state the conjecture](https://arxiv.org/pdf/math/9712225v1#page=10) for every subfield of $\mathbb C$. That form is stronger and is not proved here.
+Ramakrishnan's [Conjecture 7.1.2](https://doi.org/10.1090/conm/083/991982) concerns the algebraic closure of $\mathbb Q$. The theorem is the Bloch group form of its degree-three case, with the rational Bloch group and its regulator in place of $K_3$ and Beilinson's Chern class. The repository does not treat that identification or the relation to Chern–Simons invariants of 3-manifolds. Up to nonzero rational factors, $(2\pi i)^2\mathcal R_s$ has the same imaginary part as the Chern class. Dupont, Hain and Zucker [conjecture](https://arxiv.org/pdf/alg-geom/9202023v2#page=4) that the full classes agree. Neumann and Yang [state the conjecture](https://arxiv.org/pdf/math/9712225v1#page=10) for every subfield of $\mathbb C$. That form is stronger and is not proved here.
 
 **Paper.** A short paper explains the proof. A link will be added here when it is online.
 
@@ -37,7 +37,7 @@ LEAN_NUM_THREADS=1 lake build
 
 The script downloads two folders of [openai/math](https://github.com/openai/math) at commit `d8a83e95f2784780115951f4e26343f0de305676` into `openai-math/` and applies a [patch to four files](patches/openai-math-memory.patch) that reduces memory use. The patch removes unused declarations from `PPOmegaAction`, generalizes a proof in `PPProjective` and uses the result in `RelayEval` and `Reflect`. Lean checks the patched files like all others, and the public statements import only Mathlib, so the patch cannot change what is proved.
 
-The third command downloads compiled Mathlib files. The last one compiles the upstream modules that the proof uses and all modules of this repository, then prints the axioms of the main results. It needs a lot of memory. One upstream module alone used about 56 GB. On 16 December 2026 a build with `LEAN_NUM_THREADS=8` reached a 100 GB memory limit, and three modules were killed. Running it again with one thread compiled the rest, since finished modules are kept. The two runs took 23 and 22 minutes. The modules for Borel's theorem took two more minutes.
+The third command downloads compiled Mathlib files. The last one compiles the upstream modules that the proof uses and all library modules of this repository, then prints the axioms of the main results. It needs a lot of memory. One upstream module alone used about 56 GB. On 16 December 2026 a build with `LEAN_NUM_THREADS=8` reached a 100 GB memory limit, and three modules were killed. Running it again with one thread compiled the rest, since finished modules are kept. The two runs took 23 and 22 minutes. The modules for Borel's theorem took two more minutes.
 
 To check only that the public statements compile, skip the script and run `lake build RamakrishnanStatement RamakrishnanUnconditionalStatement`. This needs only Mathlib.
 
@@ -46,18 +46,14 @@ To check only that the public statements compile, skip the script and run `lake 
 After the build, run
 
 ```sh
-lake env lean -DautoImplicit=false -DwarningAsError=true CheckOriginal.lean
-lake env lean --run ReplayShort.lean --audit-only
-for m in $(awk '$1 == "replaying" { print $2 }' verification.txt); do
-  lake env leanchecker -v "$m" || echo "FAILED $m"
-done
+scripts/check.sh
 ```
 
-[CheckOriginal.lean](CheckOriginal.lean) writes out the main results from the public definitions and checks the compiled proofs against them. [ReplayShort.lean](ReplayShort.lean) follows every declaration used by these results and rejects any other axiom. The last command checks the 37 modules of the proof again with Lean's kernel. It trusts the compiled Mathlib and OpenAI modules. [verification.txt](verification.txt) records the output of these commands.
+The [script](scripts/check.sh) stops with a nonzero status at the first failure. [CheckOriginal.lean](CheckOriginal.lean) writes out the main results from the public definitions and checks the compiled proofs against them. [ReplayShort.lean](ReplayShort.lean) follows every declaration used by these results and rejects any other axiom. `leanchecker` then checks the 37 modules of the proof again with Lean's kernel. It trusts the compiled Mathlib and OpenAI modules. [verification.txt](verification.txt) records the output of these commands.
 
-## Build without Lake
+## Build with the Python scripts
 
-The Python scripts build the same proof with a separate copy of Lean. They need Python 3.10 or later, Git, GNU tar, zstd and a filesystem supporting hard links on x86-64 Linux. Use a fresh directory for the workspace.
+The Python scripts build the same proof with a separate copy of Lean. Only the Mathlib cache is fetched with Lake. They need Python 3.10 or later, Git, GNU tar, zstd and a filesystem supporting hard links on x86-64 Linux. Use a fresh directory for the workspace, since compiled files that already exist there are reused. The first script also requires 15 GiB of free space.
 
 Set `archive` to the absolute path of [lean-4.34.1-linux.tar.zst](https://github.com/leanprover/lean4/releases/tag/v4.34.1). Set it in a shell at the root of this repository and continue there.
 

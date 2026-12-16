@@ -82,7 +82,7 @@ Throughout, $K$ is an algebraic extension of $\mathbb Q$, $F$ is a number field 
 
 ### Volume span
 
-[`totallyComplexBlochSpan`](BorelSpan.lean#L795) shows that the volume vectors of a totally complex field span the whole space over $\mathbb C$. It applies OpenAI's [arithmetic interpolation theorem](BorelUpstream.lean#L106) to the algebraic independence of the Bloch–Wigner function and the logarithms.
+[`totallyComplexBlochSpan`](BorelSpan.lean#L795) shows that the volume vectors of a totally complex field span the whole space over $\mathbb C$. It applies OpenAI's [arithmetic interpolation theorem](BorelUpstream.lean#L106) to the Bloch–Wigner function and the logarithms, which are algebraically independent as functions.
 
 ### Vanishing of the lift
 

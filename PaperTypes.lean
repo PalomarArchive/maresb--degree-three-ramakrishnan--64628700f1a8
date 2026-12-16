@@ -1,6 +1,6 @@
 import RamakrishnanBorel
 
-/-! The statements of the four theorems in paper order. The examples below
+/-! Four theorem statements, numbered as in an earlier draft. The examples below
 apply four compiled proofs to the displayed goals. All public definitions
 (`complexLi2`, `complexRogers`, `realRogers`, `blochWigner`, `BlochGroup`,
 `nyWedgeGen`, `RegulatorData`) and public theorem specifications live in the

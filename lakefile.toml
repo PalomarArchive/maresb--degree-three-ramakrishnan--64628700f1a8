@@ -1,6 +1,6 @@
 name = "degree-three-ramakrishnan"
 version = "0.2.0"
-description = "Unconditional Lean 4 formalization of the degree-three Ramakrishnan conjecture over algebraic extensions of Q"
+description = "Lean 4 proof of the Bloch group form of Ramakrishnan's conjecture in degree 3 over algebraic extensions of Q"
 license = "Apache-2.0"
 defaultTargets = ["PublicationChecks", "RamakrishnanBorel"]
 
