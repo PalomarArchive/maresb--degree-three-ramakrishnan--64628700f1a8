@@ -790,7 +790,7 @@ theorem totallyComplexBlochSpan_of_arith (arith : ArithmeticInterpolation) :
   rw [hφ_eq]
   simp [hc_zero]
 
-/-- Main theorem of Stream B2: Bloch–Wigner volume vectors span `InfinitePlace E → ℂ` over `ℂ`
+/-- Main theorem of this file: Bloch–Wigner volume vectors span `InfinitePlace E → ℂ` over `ℂ`
 for every totally complex number field `E`. -/
 theorem totallyComplexBlochSpan : Ramakrishnan.BorelSurge.TotallyComplexBlochSpan :=
   totallyComplexBlochSpan_of_arith upstream_arith_interp

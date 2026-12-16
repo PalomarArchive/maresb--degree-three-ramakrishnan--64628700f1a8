@@ -3126,7 +3126,7 @@ theorem gtzMap_natural {F E : Type} [Field F] [CharZero F] [Field E] [CharZero E
       gtzMap E r (GH.push (Matrix.GeneralLinearGroup.map f) x) :=
   gtzMapN_natural f (size r) x
 
-/-- Direct evaluation of `gtzMap K 1` on any generic `GL (Fin 2) K` 3-cycle (for Stream C2!). -/
+/-- Direct evaluation of `gtzMap K 1` on any generic `GL (Fin 2) K` 3-cycle, used in `BorelGL2Surj`. -/
 theorem gtzMap_one_of_generic (K : Type) [Field K] [CharZero K]
     (c : RawChain (GL (Rows 1) K) 3) (hc : InSub (cgenSub K 2) c)
     (hz : (Chains (GL (Rows 1) K)).d (i := -3) (j := -2) (by decide)

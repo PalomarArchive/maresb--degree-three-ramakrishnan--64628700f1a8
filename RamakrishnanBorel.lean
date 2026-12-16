@@ -8,7 +8,7 @@ import BorelGL2Surj
 /-!
 # Unconditional Degree-Three Ramakrishnan Conjecture
 
-Assembles the four-domino Borel dimension-pinch formalization:
+Combines the parts of the proof of Borel's theorem:
 - `BorelUpstream`: OpenAI's formalized Borel rank upper bound `finrank ℚ (Limit3 E) ≤ r₂(E)`
   for totally complex number fields `E`, plus field-extension injectivity `limit3Map f`.
 - `BorelSpan`: Complex spanning of Bloch–Wigner volume vectors `span ℂ (range (bwVecC E)) = ⊤`

@@ -4,9 +4,9 @@ import OAI.NumberTheory.Transcendence.MixedTate.KTheory.StableWeight
 import OAI.NumberTheory.Transcendence.MixedTate.KTheory.RingsFields
 
 /-!
-# Stream D Helper Module: Bar Chains, Group Homology, and `TelGL` Descent
+# Bar Chains, Group Homology, and `TelGL` Descent
 
-Reusable `SC.bar` / `Chains` / `Tuple` / `GH` / `TelGL` API wrappers for Streams C1 & C2:
+Reusable `SC.bar` / `Chains` / `Tuple` / `GH` / `TelGL` API wrappers for `BorelGTZCocycle` and `BorelGL2Surj`:
 
 1. **Conjugation invariance on `GH`** (`gh_push_conj`, `gh_push_permGL`, `gh_av_generalLinear`):
    wraps `GH.push_eq_of_conjugate` from `StableExtension.lean` so permutation averaging on

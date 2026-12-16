@@ -12,7 +12,7 @@ import Mathlib.Algebra.Module.PID
 
 For any characteristic-0 field `K`, we construct the degree-3 `GL₂(K)` cross-ratio map
 `crMap K : GH (GL (Rows 1) K) (-3) →ₗ[ℚ] BlochGroup K`
-(matching Stream C1's `gtzMap K 1` at `n = 2`) and prove `crMap_surjective K`,
+(equal to `gtzMap K 1` from `BorelGTZCocycle` at `n = 2`) and prove `crMap_surjective K`,
 via an explicit Dupont–Sah / Suslin 3-step lift in the normalized configuration double complex.
 -/
 
@@ -3085,7 +3085,7 @@ lemma evalChain3_eps3 [CharZero K] (x : D30 K) :
 /-- **4-Step Join Evaluation Theorem**:
 Given a 3-cycle `(x0, x1, x2, x3)` in the normalized double complex (`dh03 x0 = dv12 x1`,
 `dh12 x1 = -dv21 x2`, `dh21 x2 = dv30 x3`), `eps3 x3` is a 3-cycle in `Chains (GL2 K)` whose
-image under `gl2CrPre K` equals `-ev03 x0`! -/
+image under `gl2CrPre K` equals `-ev03 x0`. -/
 theorem doubleComplex_eval [CharZero K]
     (x0 : D03 K) (x1 : D12 K) (x2 : D21 K) (x3 : D30 K)
     (h01 : dh03 x0 = dv12 x1) (h12 : dh12 x1 = -dv21 x2) (h23 : dh21 x2 = dv30 x3) :
@@ -3369,7 +3369,7 @@ lemma dv30_shapiroH (u : D20 K) :
 
 /-- **Shapiro Lift Theorem**:
 If `u ∈ D20 K` satisfies `dv20 u = 0` and `(Chains (Borel K)).cl (shapiroR u) = 0`,
-then `u` lifts to some `x3 ∈ D30 K` with `dv30 x3 = u`! -/
+then `u` lifts to some `x3 ∈ D30 K` with `dv30 x3 = u`. -/
 theorem shapiro_lift (u : D20 K) (hu : dv20 u = 0)
     (h0 : (Chains (Borel K)).cl (shapiroR u) = 0) :
     ∃ x3 : D30 K, dv30 x3 = u := by
@@ -4062,7 +4062,7 @@ private lemma shapiro_A (z : Punc K) :
        field_simp [z.2.1, h1z]; ring)
 
 /-- **Main Wedge Identity of Section 5**:
-`wedgeAbChain (Torus K) (borelToTorus (shapiroR (dh21 (liftX2 z)))) = mapW2A (diagAntiHom K) (wedgeTerm z)`! -/
+`wedgeAbChain (Torus K) (borelToTorus (shapiroR (dh21 (liftX2 z)))) = mapW2A (diagAntiHom K) (wedgeTerm z)`. -/
 theorem wedge_shapiroR_dh21_liftX2 (z : Punc K) :
     wedgeAbChain (Torus K)
       ((MixedTate.KTheory.Stable.chainsMap (borelToTorus (K := K))).f (-2)
@@ -4187,7 +4187,7 @@ private lemma mapW2A_diagAntiHom_wedgeTerm (z : Punc K) :
   simp only [mapW2A, map_sub, TensorProduct.map_tmul, hdiag, wedgeUA]
 
 /-- **Main Surjectivity Theorem (Dupont–Sah)**:
-For any characteristic-`0` field `K`, `crMap K : GH (GL (Rows 1) K) (-3) →ₗ[ℚ] BlochGroup K` is surjective! -/
+For any characteristic-`0` field `K`, `crMap K : GH (GL (Rows 1) K) (-3) →ₗ[ℚ] BlochGroup K` is surjective. -/
 theorem crMap_surjective (K : Type) [Field K] [CharZero K] :
     Function.Surjective (crMap K) := by
   intro β
@@ -4313,7 +4313,7 @@ private def liftToTop {G : Type} [Group G] {P : AcyclicSub G} (L : AcyclicLift4 
   d4 := L.d4
 
 /-- Pointwise identity on generic `GL₂(K)` 4-tuples: conjugating by `w = [[0, 1], [1, 0]]`
-identifies `gl2CrFun` with `gtzJ3` at `n = 2`! -/
+identifies `gl2CrFun` with `gtzJ3` at `n = 2`. -/
 private lemma gl2CrFun_conj_w_eq_gtzJ3 [CharZero K] (v : Fin 4 → GL2 K) (hv : IsGeneric v) :
     gl2CrFun (fun i => shapiroSec (some (0 : K)) * v i * shapiroSec (some (0 : K))) =
       Submodule.Quotient.mk (gtzJ3 (n := 2) (by decide) v) := by
@@ -4486,7 +4486,7 @@ private lemma gl2CrFun_conj_w_eq_gtzJ3 [CharZero K] (v : Fin 4 → GL2 K) (hv : 
   field_simp [hc0, hc1, hc2, hc3, h02, h13]
 
 /-- **Identification Theorem**:
-For any characteristic-`0` field `K`, our `crMap K` is **identically equal** to Stream C1's `gtzMap K 1`! -/
+For any characteristic-`0` field `K`, `crMap K` equals `gtzMap K 1` from `BorelGTZCocycle`. -/
 theorem crMap_eq_gtzMap_one (K : Type) [Field K] [CharZero K] :
     crMap K = gtzMap K 1 := by
   let w : GL2 K := shapiroSec (some (0 : K))
@@ -4672,16 +4672,16 @@ theorem crMap_eq_gtzMap_one (K : Type) [Field K] [CharZero K] :
   rw [hz', map_zero] at hdiff
   exact (sub_eq_zero.mp hdiff).symm
 
-/-- **Surjectivity of Stream C1's `gtzMap K 1`**:
-For every characteristic-`0` field `K`, `gtzMap K 1 : GH (GL (Rows 1) K) (-3) →ₗ[ℚ] BlochGroup K` is surjective! -/
+/-- **Surjectivity of `gtzMap K 1`**:
+For every characteristic-`0` field `K`, `gtzMap K 1 : GH (GL (Rows 1) K) (-3) →ₗ[ℚ] BlochGroup K` is surjective. -/
 theorem gtzMap_one_surjective (K : Type) [Field K] [CharZero K] :
     Function.Surjective (gtzMap K 1) := by
   rw [← crMap_eq_gtzMap_one K]
   exact crMap_surjective K
 
-/-- **Final Surge Contract (`NaturalBlochSurjection`)**:
+/-- **Natural surjection (`NaturalBlochSurjection`)**:
 The GTZ stable cross-ratio family `gtzLimit K : Limit3 K →ₗ[ℚ] BlochGroup K` is a natural
-`ℚ`-linear surjection for every number field `K`! -/
+`ℚ`-linear surjection for every number field `K`. -/
 theorem naturalBlochSurjection : NaturalBlochSurjection := by
   refine ⟨⟨fun K _ _ => gtzLimit K, ?_, ?_⟩⟩
   · intro K _ _ β

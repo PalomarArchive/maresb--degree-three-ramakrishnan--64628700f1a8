@@ -4,7 +4,7 @@ For every algebraic extension $K/\mathbb Q$ and every embedding $s\colon K\hookr
 
 The proof includes Borel's theorem in the form needed here: a class of the rational Bloch group of a number field is zero if its Bloch–Wigner volume vanishes at every embedding. No hypothesis is left open. The main results use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-Ramakrishnan's [Conjecture 7.1.2](https://doi.org/10.1090/conm/083/991982) concerns the algebraic closure of $\mathbb Q$. The theorem is its degree-three case, stated for the rational Bloch group and its regulator in place of $K_3$ and Beilinson's regulator. The repository does not treat that identification or the relation to Chern–Simons invariants of 3-manifolds. Neumann and Yang [state the conjecture](https://arxiv.org/pdf/math/9712225v1#page=10) for every subfield of $\mathbb C$. That form is stronger and is not proved here.
+Ramakrishnan's [Conjecture 7.1.2](https://doi.org/10.1090/conm/083/991982) concerns the algebraic closure of $\mathbb Q$. The theorem is its degree-three case, stated for the rational Bloch group and its regulator in place of $K_3$ and Beilinson's regulator. The repository does not treat that identification or the relation to Chern–Simons invariants of 3-manifolds. Equality of the two full regulators is a [conjecture of Dupont, Hain and Zucker](https://arxiv.org/pdf/alg-geom/9202023v2#page=4). Their imaginary parts are known to agree up to a nonzero rational factor. Neumann and Yang [state the conjecture](https://arxiv.org/pdf/math/9712225v1#page=10) for every subfield of $\mathbb C$. That form is stronger and is not proved here.
 
 **Paper.** A short paper explains the proof. A link will be added here when it is online.
 

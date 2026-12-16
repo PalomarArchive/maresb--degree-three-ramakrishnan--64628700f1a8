@@ -4,13 +4,13 @@ import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
-# Shared Interfaces for the Degree-Three Borel–Suslin Surge
+# Shared definitions for the proof of Borel's theorem in degree three
 
-All surge streams compile against this file. It defines:
+The other `Borel` files import this one. It defines:
 1. `Limit3 K` and `limit3Map f` (the degree-3 stable GL homology telescope from `OAI`).
 2. `sendBloch f : BlochGroup F →ₗ[ℚ] BlochGroup E` (functoriality of `BlochGroup`).
 3. `bwVec` / `bwVecC` (the joint Bloch–Wigner volume vector across infinite places).
-4. The modular contracts `UpstreamBorelPackage`, `TotallyComplexBlochSpan`,
+4. The statements `UpstreamBorelPackage`, `TotallyComplexBlochSpan`,
    `NaturalBlochSurjection`, and `NaturalBlochInjection`.
 -/
 
@@ -195,9 +195,9 @@ lemma bwVec_eq_zero_iff_forall_emb {E : Type} [Field E] [NumberField E] (β : Bl
     ext v
     exact h v.embedding
 
-/-! ## 4. Modular Surge Contracts -/
+/-! ## 4. Statements proved in the other files -/
 
-/-- Contract for Stream A: upstream Borel rank bound and field-extension injectivity on `Limit3`. -/
+/-- Proved in `BorelUpstream`: Borel's rank bound and field-extension injectivity on `Limit3`. -/
 structure UpstreamBorelPackage : Prop where
   finrank_le : ∀ (E : Type) [Field E] [NumberField E] [IsTotallyComplex E],
     Module.Finite ℚ (Limit3 E) ∧
@@ -205,13 +205,13 @@ structure UpstreamBorelPackage : Prop where
   field_injective : ∀ {F E : Type} [Field F] [Field E] [CharZero F] (f : F →+* E),
     Function.Injective (limit3Map f)
 
-/-- Contract for Stream B2: Bloch–Wigner volume vectors span `InfinitePlace E → ℂ` over `ℂ`
+/-- Proved in `BorelSpan`: Bloch–Wigner volume vectors span `InfinitePlace E → ℂ` over `ℂ`
 for every totally complex number field `E`. -/
 def TotallyComplexBlochSpan : Prop :=
   ∀ (E : Type) [Field E] [NumberField E] [IsTotallyComplex E],
     Submodule.span ℂ (Set.range (bwVecC E)) = ⊤
 
-/-- Contract for Streams C1 + C2 (Surjection route): a natural `ℚ`-linear surjection
+/-- Proved in `BorelGL2Surj`: a natural `ℚ`-linear surjection
 `Limit3 K ↠ BlochGroup K` for every number field `K`. -/
 structure NaturalBlochSurjection : Prop where
   exists_family :
@@ -221,7 +221,7 @@ structure NaturalBlochSurjection : Prop where
         (f : F →+* E) (x : Limit3 F),
         sendBloch f (Ψ F x) = Ψ E (limit3Map f x))
 
-/-- Contract for Stream D (Injection route): a natural `ℚ`-linear injection
+/-- An alternative to the surjection, not proved here: a natural `ℚ`-linear injection
 `BlochGroup K ↪ Limit3 K` for every number field `K`. -/
 structure NaturalBlochInjection : Prop where
   exists_family :

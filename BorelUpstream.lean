@@ -14,7 +14,7 @@ import OAI.NumberTheory.Transcendence.MixedTate.PathSpan.Tangent
 import OAI.NumberTheory.Transcendence.MixedTate.PathSpan.Independence
 
 /-!
-# Upstream OAI K-Theory and PathSpan Assembly for the Degree-Three Borel Surge
+# Upstream OAI K-Theory and PathSpan Assembly for Borel's Theorem in Degree Three
 
 Assembles `HasRingKModel` and the upstream `OAI` instances, and proves
 `UpstreamBorelPackage` for `Limit3` and `limit3Map`.

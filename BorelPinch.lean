@@ -6,7 +6,7 @@ import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 /-!
-# Four-Domino Dimension Pinch and Totally Complex Quadratic Extension
+# Dimension Count and Totally Complex Quadratic Extension
 
 This file proves:
 1. `dimension_pinch`: if `D : B →ₗ[ℚ] (S → ℝ)` has `finrank ℚ B ≤ card S` and its
@@ -16,7 +16,7 @@ This file proves:
 3. `numberField_of_finiteDimensional`: bridges `[Field F] [Algebra ℚ F] [FiniteDimensional ℚ F]`
    to `NumberField F`.
 4. `numberFieldVolumeDetection_of_surjection` and `numberFieldVolumeDetection_of_injection`:
-   the two four-domino assembly theorems producing `Ramakrishnan.NumberFieldVolumeDetection`.
+   two theorems that deduce `Ramakrishnan.NumberFieldVolumeDetection`.
 -/
 
 noncomputable section
@@ -211,7 +211,7 @@ theorem numberField_of_finiteDimensional (F : Type) [Field F]
     rwa [← halg]
   exact @NumberField.mk F _ inferInstance ‹_›
 
-/-! ## 4. The Four-Domino Theorems -/
+/-! ## 4. Volume detection -/
 
 private lemma bwVecC_eq_complexify (E : Type) [Field E] [NumberField E] :
     bwVecC E = LinearMap.pi fun s =>
@@ -219,7 +219,7 @@ private lemma bwVecC_eq_complexify (E : Type) [Field E] [NumberField E] :
   ext β s
   rfl
 
-/-- Four-domino assembly via a natural surjection `Limit3 K ↠ BlochGroup K`. -/
+/-- Volume detection from a natural surjection `Limit3 K ↠ BlochGroup K`. -/
 theorem numberFieldVolumeDetection_of_surjection
     (hU : UpstreamBorelPackage)
     (hS : TotallyComplexBlochSpan)
@@ -258,7 +258,7 @@ theorem numberFieldVolumeDetection_of_surjection
   change β = 0
   rw [← hx, hx_zero, map_zero]
 
-/-- Four-domino assembly via a natural injection `BlochGroup K ↪ Limit3 K`. -/
+/-- Volume detection from a natural injection `BlochGroup K ↪ Limit3 K`. -/
 theorem numberFieldVolumeDetection_of_injection
     (hU : UpstreamBorelPackage)
     (hS : TotallyComplexBlochSpan)
