@@ -1,14 +1,20 @@
-# Lean supplement for Ramakrishnan’s conjecture in degree three
+# Lean formalization of the degree-three Ramakrishnan conjecture
 
-For an algebraic extension of the rationals, a nonzero Bloch–Wigner volume at one embedding implies transcendence of every normalized complex regulator representative at every embedding. The kernel inclusion alone excludes rational representatives. The argument for algebraic irrational values uses the comparison theorem again. The real specialization allows rational coefficients and a rational additive constant.
+For every algebraic extension $K/\mathbb Q$ and every complex embedding $s\colon K\hookrightarrow\mathbb C$, this repository formally proves in Lean 4.34.1 that the normalized complex Rogers regulator $\mathcal R_s\colon \mathcal B(K)_{\mathbb Q}\to \mathbb C/\mathbb Q$ is **unconditionally injective**, that every complex representative of $\mathcal R_s(\beta)$ for $\beta\ne 0$ is **transcendental over $\mathbb Q$**, and that for any finite family $\beta_1,\ldots,\beta_r\in\mathcal B(K)_{\mathbb Q}$ with representatives $q_j$, a $\mathbb Q$-linear combination $\sum_j c_j q_j$ is algebraic over $\mathbb Q$ if and only if $\sum_j c_j\beta_j = 0$, if and only if $\sum_j c_j q_j\in\mathbb Q$.
 
-Full injectivity in Lean takes [number field volume detection](RamakrishnanDescent.lean) as a hypothesis. The paper uses Borel's theorem to supply it. The identification of the instanton level and the geometric interpretation of the regulator are external to this code. In particular, the arithmetic example and the class of the represented fundamental cycle are separate applications.
+Both components are proved unconditionally in Lean using only the three standard axioms `[propext, Classical.choice, Quot.sound]`:
+- **Single-conjugate transcendence** (`RamakrishnanMain.lean`, `RamakrishnanDescent.lean`): a nonzero conjugate Bloch–Wigner volume implies transcendence at every embedding, plus the real Rogers specialization on $(0,1)$ and finite-support descent from number fields.
+- **Unconditional Borel volume detection** (`BorelInterface.lean`, `BorelUpstream.lean`, `BorelPinch.lean`, `BorelSpan.lean`, `BorelPreBlochSymm.lean`, `BorelGTZCocycle.lean`, `BorelGL2Surj.lean`, `RamakrishnanBorel.lean`): eliminates the number-field volume-detection hypothesis `(V)` via a totally complex four-domino dimension pinch (Dupont–Sah $\mathrm{GL}_2$ surjectivity, Garoufalidis–Thurston–Zickert all-rank flag cocycle, OpenAI's formalized Borel rank bound and field-extension injectivity, and arithmetic interpolation for Bloch–Wigner volumes) followed by quadratic descent $F\hookrightarrow F(i)$.
 
 ## What to inspect
 
-- [Public statements](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanStatement.lean) use only Mathlib. The rationalization map `unitTensor` kills roots of unity.
-- [Main theorems](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanMain.lean) use the comparison library. [Finite descent](RamakrishnanDescent.lean) reduces joint detection to finite extensions of the rationals.
-- [Publication checks](PublicationChecks.lean) check all four theorems against the public statements, the two descent results with their hypothesis, and definitional equality with the [original Q23 statement](20261215-q23-lean/Q23Statement.lean). The theorem `Ramakrishnan.sextic_witness` exhibits a nonzero class with zero volume at the real embedding and nonzero volume at another embedding.
+- [Public statements](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanStatement.lean) and [unconditional public statements](RamakrishnanUnconditionalStatement.lean) import **only Mathlib**. The rationalization map `unitTensor` kills roots of unity.
+- [Paper theorem checks](PaperTypes.lean) and [short paper statements](ShortStatements.lean) apply the compiled proofs directly to the paper theorem types and print their axioms.
+- [Unconditional assembly](RamakrishnanBorel.lean) proves `Ramakrishnan.numberFieldVolumeDetection` and `Ramakrishnan.ramakrishnan_degree3_unconditional`.
+- [Main transcendence theorems](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanMain.lean) and [finite descent](RamakrishnanDescent.lean) remain unchanged from the pinned base archive, along with [Publication checks](PublicationChecks.lean) (`sextic_witness`).
+- [Borel build script](build_borel.py), [type/closure checker](check_proofs.py), and [closure auditor](Replay.lean) reproduce the Borel build, `leanchecker` replay, axiom checks, and constant-closure audit (`248,184` reachable declarations across `6,766` modules, `2,724` in `OAI`).
+
+To check only that the public statements compile with Mathlib alone, run `lake build RamakrishnanStatement RamakrishnanUnconditionalStatement`. For the full proof, use `LEAN_NUM_THREADS=1 lake build` after `scripts/fetch_openai_math.sh` and `lake exe cache get`.
 
 The first 23 application modules come from `cc8153be976899aaa0a887740d0d0d6c8314b164` of `chern-simons-values`. The two files for the main statements and proofs have corrected comments only. Finite descent comes from `6d36c10d892321a71ddb99fed904ed7e489df38e` with the import and theorem name adjusted to match this assembly. The checks, the general verification script and its report belong to this edition of the supplement.
 

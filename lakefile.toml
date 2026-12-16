@@ -1,8 +1,8 @@
 name = "degree-three-ramakrishnan"
-version = "0.1.0"
-description = "Transcendence of the degree-three regulator for classes with a nonzero conjugate volume"
+version = "0.2.0"
+description = "Unconditional Lean 4 formalization of the degree-three Ramakrishnan conjecture over algebraic extensions of Q"
 license = "Apache-2.0"
-defaultTargets = ["PublicationChecks"]
+defaultTargets = ["PublicationChecks", "RamakrishnanBorel"]
 
 [leanOptions]
 autoImplicit = false
@@ -18,7 +18,12 @@ name = "RamakrishnanStatement"
 srcDir = "20261215-ramakrishnan-degree3-lean/lean"
 leanOptions = { warningAsError = true }
 
-# The general theorem over algebraic extensions of the rationals.
+[[lean_lib]]
+name = "RamakrishnanUnconditionalStatement"
+roots = ["RamakrishnanUnconditionalStatement"]
+leanOptions = { warningAsError = true }
+
+# The general transcendence theorem over algebraic extensions of the rationals.
 [[lean_lib]]
 name = "Ramakrishnan"
 srcDir = "20261215-ramakrishnan-degree3-lean/lean"
@@ -32,6 +37,16 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "PublicationChecks"
 roots = ["RamakrishnanDescent", "PublicationChecks"]
+leanOptions = { warningAsError = true }
+
+# Unconditional Borel volume detection and full degree-three Ramakrishnan theorem.
+[[lean_lib]]
+name = "RamakrishnanBorel"
+roots = [
+  "BorelInterface", "BorelUpstream", "BorelPinch", "BorelSpan",
+  "BorelPreBlochSymm", "BorelGTZCocycle", "BorelGL2Surj",
+  "RamakrishnanBorel", "ShortStatements",
+]
 leanOptions = { warningAsError = true }
 
 # The sextic example. Its path and comparison modules are also used by the general theorem.
