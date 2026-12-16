@@ -1,0 +1,107 @@
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPOmegaAction.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPOmegaAction.lean
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPOmegaAction.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPOmegaAction.lean
+@@ -65,35 +65,8 @@
+ abbrev snTruncate := (truncC p).rg
+ abbrev snBasicMap : (SSeries p).Map (ΩSeries p) := (basicC p).rg
+ 
+-set_option maxHeartbeats 4000000 in
+-lemma trunc_preserves : Preserves (logAct p) (ωAct p) (snTruncate p) := by
+-  have h₀ := (truncC_maps p).preserves
+-  constructor
+-  · intro L K h g
+-    have e : (logAct p).res h g = (aΩ p).rg.res h g := (snTwist g).dr_eq
+-    exact (congrArg (fun u => ((snTruncate p K).whisker (snBC g).op).comp u) e).trans
+-      (h₀.res h g)
+-  · intro L X
+-    have e : ((logAct p).cup L).app X = ((aΩ p).rg.cup L).app X :=
+-      congrArg (fun q => q.app X) (DiffSpace.cup_eval (spaces (snF p)))
+-    change (((logAct p).cup L).app X).Maps _ _ _ _
+-    rw [e]
+-    exact h₀.cup L X
+-
+ lemma basic_preserves : Preserves (sAct p) (ωAct p) (snBasicMap p) :=
+   (basicC_maps p).preserves
+-
+-private lemma rg_toTrunc_cut {J : Type*} [Category* J] {S : Sites J}
+-    (T : TrayCoeffs S) (L : ℕ) :
+-    ((T.toTrunc L).cdga.cxHom.arrow.rg).comp ((T.cdga.cx.cut L).ι.rg) = 0 := by
+-  rw [Coeffs.Hom.rg_arrow, ← Coeffs.Hom.rg_comp, TrayCoeffs.toTrunc_cut, Coeffs.Hom.rg_zero]
+-
+-set_option maxHeartbeats 4000000 in
+-lemma snTruncate_zero (L : ℕ) :
+-    (snTruncate p L).comp (Geo.Loginc (Qpbar p) L) = 0 := by
+-  have e : Geo.Loginc (Qpbar p) L = ((coeffs (snF p)).cut L).ι.rg :=
+-    (DiffSpace.formDegree (L : ℤ)).ι.hyper_eval (spaces (snF p))
+-  exact (congrArg (fun u => (snTruncate p L).comp u) e).trans (rg_toTrunc_cut (snOmega p) L)
+ 
+ lemma snBasic_qiso [Tray.Poincare.{0}] (L : ℕ) : (snBasicMap p L).Qiso := by
+   have h : (snBasic p L).FQ :=
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPProjective.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPProjective.lean
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPProjective.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPProjective.lean
+@@ -24,10 +24,29 @@
+ 
+ attribute [local irreducible] CxSh.Arrow.rg CxSh.god Coeffs.Arrow.hcell
+ 
++def generalView {I : Type*} [Category* I] {S : LogSch} (F : I ⥤ LogFam S) (L : J ⥤ I) :
++    (coeffs (L ⋙ F)).hcell Y i ≃+
++      Piece.H L Y i (DiffSpace.derived.eval (spaces F)) :=
++  Piece.view L Y i (coeffs F)
++
++set_option maxHeartbeats 1200000 in
++lemma generalView_over {I K : Type*} [Category* I] [Category* K] {S : LogSch}
++    (F : I ⥤ LogFam S) (G : K ⥤ LogFam S) (L : J ⥤ I) (B : I ⥤ K) (f : B ⋙ G ⟶ F) (x) :
++    generalView Y i G (L ⋙ B)
++      ((DMap.ofHom (Functor.whiskerLeft L f)).coeffArrow.hcell Y i x) =
++    Piece.map L Y i (Q := B.op ⋙ DR G) (DMap.ofHom f).dr (generalView Y i F L x) :=
++  Piece.view_over L Y i B (Q := coeffs G) (DMap.ofHom f).coeffArrow x
++
++set_option maxHeartbeats 1200000 in
++lemma generalView_pin {I : Type*} [Category* I] {S : LogSch} (F : I ⥤ LogFam S)
++    (L : J ⥤ I) (x : ((Y.map L).coh (DR F)).H i) :
++    generalView Y i F L (Piece.pin L Y i (DR F) x) = Piece.pin L Y i (DR F) x :=
++  Piece.view_hpre L Y i (coeffs F) x
++
+ def openView :
+     (coeffs (openUnits Z)).hcell Y i ≃+
+       Piece.H Z Y i (N (Qpbar p)) :=
+-  Piece.view Z Y i (coeffs (ofSFT (Sp (Qpbar p))))
++  generalView Y i (ofSFT (Sp (Qpbar p))) Z
+ 
+ /-- The map of cohomology on the diagram to the de Rham group. -/
+ def openClass :
+@@ -62,8 +81,7 @@
+ lemma openView_snJ (x) :
+     openView (X ⋙ openF p) Y i ((DMap.ofHom (snJ X)).coeffArrow.hcell Y i x) =
+       map X Y i (LogOpen (Qpbar p)) (snView X Y i x) :=
+-  view_over X Y i (openF p) (Q := coeffs (ofSFT _))
+-    (DMap.ofHom (SnPair.logJNat _)).coeffArrow x
++  generalView_over Y i (snF p) (ofSFT (Sp (Qpbar p))) X (openF p) (SnPair.logJNat _) x
+ 
+ attribute [local irreducible] DiffSpace.derived LogFam.space LogFam.Map.space
+ 
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Frob/RelayEval.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Frob/RelayEval.lean
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Frob/RelayEval.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Frob/RelayEval.lean
+@@ -402,7 +402,7 @@
+ lemma fromN_eq_open (x : (A.map X).HN i) :
+     (A.map X).fromN i x = openClass X A i (A.mapN X i x) := by
+   have h : openView X A i (A.mapN X i x) = Piece.pin X A i (Geo.N (Qpbar p)) x :=
+-    Piece.view_hpre X A i (LogFam.coeffs (LogFam.ofSFT (Sp (Qpbar p)))) x
++    generalView_pin A i (LogFam.ofSFT (Sp (Qpbar p))) X x
+   exact ((openClass_apply X A i (A.mapN X i x)).trans
+     (congrArg ((A.map X).fromN i) ((congrArg (Piece.pin X A i (Geo.N (Qpbar p))).symm h).trans
+       ((Piece.pin X A i (Geo.N (Qpbar p))).symm_apply_apply x)))).symm
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean
+@@ -37,7 +37,7 @@
+ lemma openClass_mapN (Y : Cell J) (i : ℤ) (x : (Y.map Z).HN i) :
+     openClass Z Y i (Y.mapN Z i x) = (Y.map Z).fromN i x := by
+   have h : openView Z Y i (Y.mapN Z i x) = Piece.pin Z Y i (Geo.N (Qpbar p)) x :=
+-    Piece.view_hpre Z Y i (LogFam.coeffs (LogFam.ofSFT (Sp (Qpbar p)))) x
++    generalView_pin Y i (LogFam.ofSFT (Sp (Qpbar p))) Z x
+   exact (openClass_apply Z Y i (Y.mapN Z i x)).trans
+     (congrArg ((Y.map Z).fromN i) ((congrArg (Piece.pin Z Y i (Geo.N (Qpbar p))).symm h).trans
+       ((Piece.pin Z Y i (Geo.N (Qpbar p))).symm_apply_apply x)))

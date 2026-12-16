@@ -12,6 +12,24 @@ Full injectivity in Lean takes [number field volume detection](RamakrishnanDesce
 
 The first 23 application modules come from `cc8153be976899aaa0a887740d0d0d6c8314b164` of `chern-simons-values`. The two files for the main statements and proofs have corrected comments only. Finite descent comes from `6d36c10d892321a71ddb99fed904ed7e489df38e` with the import and theorem name adjusted to match this assembly. The checks, the general verification script and its report belong to this edition of the supplement.
 
+## Build with Lake
+
+Install [elan](https://github.com/leanprover/elan), which reads the Lean version from `lean-toolchain`. From the root of the repository, run
+
+```sh
+scripts/fetch_openai_math.sh
+lake exe cache get
+lake build
+```
+
+The script downloads two folders of [openai/math](https://github.com/openai/math) at commit `d8a83e95f2784780115951f4e26343f0de305676` into `openai-math/` and applies a [patch to four files](patches/openai-math-memory.patch) that reduces memory use. The patch removes unused declarations from `PPOmegaAction`, generalizes a proof in `PPProjective` and uses the result in `RelayEval` and `Reflect`. Lean checks the patched files like all others, and the public statements import only Mathlib, so the patch cannot change what is proved.
+
+The second command downloads compiled Mathlib files. The third compiles the upstream modules that the proof uses and all modules of this repository, then prints the axioms of the main results. The upstream part has about 3,100 modules and needs a lot of memory: with `LEAN_NUM_THREADS=8`, the Lean processes together have used more than 45 GB. If some are killed, run `lake build` again with a smaller `LEAN_NUM_THREADS`. Finished modules are kept. A complete run of `lake build` from source is still in progress, so treat this route as untested until this note is removed.
+
+To check only that the public statements compile, skip the script and run `lake build RamakrishnanStatement`. This needs only Mathlib.
+
+Commit `c715452431a07df5c6e983da7237860974084fee` contains exactly the files of the archive cited in the paper. Later commits add the license and the Lake project, and edit this README. The sections below describe the archive and its own verification scripts, which do not use Lake.
+
 ## Check the archived records
 
 Use Python 3.10 or later. Run from the extracted `degree-three-lean` directory. The SHA-256 printed in the paper identifies the whole ZIP. The manifest checks the individual files.
