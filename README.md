@@ -73,3 +73,7 @@ cmp "$work/degree-three/verified.json" "$here/20261215-ramakrishnan-degree3-lean
 Both builds run `leanchecker -v` against their imports. This uses the same Lean kernel and trusts the imported objects. All seven declarations in Section 8 should report exactly `propext`, `Classical.choice` and `Quot.sound`. The general build checks the OpenAI source revision, the example report against the archived digest and its 17 sources, and the hashes of the statement, descent and checking files. It compiles the statement without the comparison library on the search path.
 
 The negative controls require the specific diagnostics for a proof placeholder and an unavailable OpenAI import, and check that the axiom validator rejects an added axiom. A fourth control replaces the four proofs with proofs of the real inequality `3/2 < 2` under the same names. Their axiom lists still match. Each must fail the corresponding type check. The reports are written to the new output directories only.
+
+## License
+
+This repository is released under the [Apache License 2.0](LICENSE). Parts of `Q23Imports.lean` and `Q23Paths.lean` are adapted from [openai/math](https://github.com/openai/math), which uses [the same license](20261215-q23-lean/LICENSE-openai-math). The header of each file names the upstream source.
