@@ -1,10 +1,10 @@
 import RamakrishnanBorel
 
 /-!
-# Short Paper Statements
+# The three main results
 
-Standalone unconditional statements matching Theorem 1, Corollary 2, and Lemma 3
-(Borel volume detection) of the short single-author draft.
+Injectivity and transcendence of the regulator at one embedding (Theorem 1), its rational
+relations (Corollary 2) and volume detection over number fields (Lemma 3).
 -/
 
 noncomputable section

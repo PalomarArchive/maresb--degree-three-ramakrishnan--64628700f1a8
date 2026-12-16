@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministically build the upstream KTheory OAI modules and Borel surge modules."""
+"""Build the upstream modules and the modules of this repository for Borel's theorem."""
 
 import argparse
 from collections import deque
@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import runpy
+import shutil
 import subprocess
 import sys
 import time
@@ -91,7 +92,7 @@ def run_cmd(cmd: list[str], cwd: Path, env: dict[str, str]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, required=True,
-                        help="prepared workspace containing source/lean, clean-q23-1, degree-three")
+                        help="workspace prepared as in README.md, with source, clean-q23-1 and degree-three")
     parser.add_argument("--dest", type=Path, help="output directory (default: <work>/borel)")
     parser.add_argument("--workers", type=int, default=1, help="max parallel lean workers (default 1)")
     parser.add_argument("--memory-mb", type=int, default=18432, help="Lean -M limit in MiB")
@@ -109,19 +110,26 @@ def main() -> int:
     lean, env, version = base["environment"](work, src_root)
     env["PATH"] = str(lean.parent) + os.pathsep + env["PATH"]
     math = env["LEAN_PATH"].split(os.pathsep)[1:]
-    selected = work / "selected"
     q23_obj = work / "clean-q23-1" / "objects"
     app_prior = work / "degree-three" / "objects"
 
     isolated_env = {**env, "LEAN_PATH": os.pathsep.join([str(app_prior), *math])}
-    full_env = {**env, "LEAN_PATH": os.pathsep.join([str(app_obj), str(oai_obj), str(app_prior), str(q23_obj), str(selected), *math])}
+    full_env = {**env, "LEAN_PATH": os.pathsep.join([str(app_obj), str(oai_obj), str(app_prior), str(q23_obj), *math])}
+
+    # Lean looks for every OAI module in the first search path entry with an OAI folder.
+    # Start from the complete tree of the example build and add the missing modules to it.
+    if not (oai_obj / "OAI").is_dir():
+        partial = oai_obj / "OAI.partial"
+        shutil.rmtree(partial, ignore_errors=True)
+        shutil.copytree(q23_obj / "OAI", partial, copy_function=os.link)
+        partial.rename(oai_obj / "OAI")
 
     # 1. Build missing upstream OAI modules needed by BorelUpstream / BorelSpan / BorelGTZCocycle
     deps, topo_all = build_oai_graph(src_root, BOREL_OAI_ROOTS)
 
     def has_olean(mod: str) -> bool:
         rel = Path(*mod.split(".")).with_suffix(".olean")
-        return (oai_obj / rel).is_file() or (selected / rel).is_file()
+        return (oai_obj / rel).is_file()
 
     missing = [m for m in topo_all if not has_olean(m)]
     missing_set = set(missing)
@@ -185,7 +193,7 @@ def main() -> int:
         "leanchecker": replay_out.strip(),
     }
     (dest / "borel-verified.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
-    print("Borel surge modules built and checked cleanly.")
+    print("Modules for Borel's theorem built and checked.")
     return 0
 
 
