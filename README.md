@@ -16,7 +16,7 @@ Fix a nonzero class $\beta$ over $K$.
 2. **A rational value would make every conjugate volume vanish.** The regulator at $s$ is built from periods of paths on the line without $0$ and $1$. If it is rational, a certain subspace for these periods is defined over $\mathbb Q$. OpenAI's comparison theorem carries a rational subspace to every conjugate embedding. There it is stable under complex conjugation, so it contains a real vector, and this makes the volume zero. This contradicts step 1.
 3. **An algebraic irrational value is impossible.** A two-dimensional quotient of the same periods involves only $(2\pi i)^2$ and the regulator. If the value were algebraic and irrational, a field automorphism moving it would contradict the comparison theorem.
 
-The path comparison, the bound on the $K$-theory model and the interpolation theorem behind the span come from [openai/math](https://github.com/openai/math). Steps 2 and 3 draw on [Krisman's work](https://hexagonmath.org/2612.01585v1) on the Rogers dilogarithm. [Goel](https://hexagonmath.org/2612.01631v1) announced injectivity over $\overline{\mathbb Q}$, and we claim no priority for the mathematical result.
+The path comparison, the bound on the $K$-theory model and the interpolation theorem behind the span come from [openai/math](https://github.com/openai/math). Steps 2 and 3 draw on [Krisman's work](https://hexagonmath.org/2612.01585v1) on the Rogers dilogarithm. [Goel](https://hexagonmath.org/2612.01631v1) announced injectivity over $\overline{\mathbb Q}$, and no priority is claimed for the mathematical result.
 
 ## Read the proof
 
