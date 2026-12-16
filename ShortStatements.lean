@@ -1,10 +1,12 @@
 import RamakrishnanBorel
+import RegulatorVolume
 
 /-!
 # The three main results
 
 Injectivity and transcendence of the regulator at one embedding (Theorem 1), its rational
-relations (Corollary 2) and volume detection over number fields (Lemma 3).
+relations (Corollary 2) and volume detection over number fields (Lemma 3). The volume
+identity (2) is at the end.
 -/
 
 noncomputable section
@@ -46,10 +48,19 @@ theorem short_corollary2 (d : RegulatorData K s) (r : ℕ)
 theorem short_lemma_borel : NumberFieldVolumeDetectionStatement :=
   numberFieldVolumeDetection_statement
 
+omit [Algebra ℚ K] [Algebra.IsAlgebraic ℚ K] in
+/-- **Equation (2).** With `T = (2πi)² = -4π²`, every representative `q` of the regulator of `β`
+at `s` satisfies `T Im q = D_s(β)`. -/
+theorem short_equation2 (d : RegulatorData K s) (β : BlochGroup K) (q : ℂ)
+    (hq : Submodule.Quotient.mk q = d.reg β) :
+    -(4 * Real.pi ^ 2) * q.im = d.bwMap s β :=
+  regulator_volume d β q hq
+
 end ShortPaper
 
 #print axioms short_theorem1
 #print axioms short_corollary2
 #print axioms short_lemma_borel
+#print axioms short_equation2
 
 end Ramakrishnan

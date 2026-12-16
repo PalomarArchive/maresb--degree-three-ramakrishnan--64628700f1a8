@@ -4,7 +4,7 @@ For every algebraic extension $K/\mathbb Q$ and every embedding $s\colon K\hookr
 
 The proof includes Borel's theorem in the form needed here: a class of the rational Bloch group of a number field is zero if its Bloch–Wigner volume vanishes at every embedding. No hypothesis is left open. The main results use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-The repository does not treat fields of positive transcendence degree, the isomorphism of the rational Bloch group with rational $K_3$, or the relation to Chern–Simons invariants of 3-manifolds.
+The theorem is the degree-three case of Ramakrishnan's conjecture in [Neumann and Yang's formulation](https://arxiv.org/pdf/math/9712225v1#page=10) for the Bloch group. The repository does not treat the identification of the rational Bloch group and its regulator with rational $K_3$ and Beilinson's regulator, fields of positive transcendence degree, or the relation to Chern–Simons invariants of 3-manifolds.
 
 **Paper.** A short paper explains the proof. A link will be added here when it is online.
 
@@ -13,16 +13,16 @@ The repository does not treat fields of positive transcendence degree, the isomo
 Fix a nonzero class $\beta$ over $K$.
 
 1. **Some conjugate volume is nonzero.** The class comes from a number field $F$. By Borel's theorem, a class over $F$ is zero if its Bloch–Wigner volume vanishes at every embedding. To prove this, flag cross-ratios map a model of $K_3(F)_{\mathbb Q}$, built from the homology of general linear groups, onto the rational Bloch group. Over $E=F(i)$ the dimension of the model is at most the number $r$ of complex places, while the volume vectors span $\mathbb C^r$. The volume map on the model is therefore injective over $E$, and the model of $F$ embeds in that of $E$.
-2. **A rational value would make every conjugate volume vanish.** The regulator at $s$ is built from periods of paths on the line without $0$ and $1$. It is rational exactly when a certain subspace for these periods is defined over $\mathbb Q$. OpenAI's comparison theorem carries a rational subspace to every conjugate embedding. The regulator would then be rational there too, so the volume would be zero. This contradicts step 1.
+2. **A rational value would make every conjugate volume vanish.** The regulator at $s$ is built from periods of paths on the line without $0$ and $1$. If it is rational, a certain subspace for these periods is defined over $\mathbb Q$. OpenAI's comparison theorem carries a rational subspace to every conjugate embedding. There it is stable under complex conjugation, so it contains a real vector, and this makes the volume zero. This contradicts step 1.
 3. **An algebraic irrational value is impossible.** A two-dimensional quotient of the same periods involves only $(2\pi i)^2$ and the regulator. If the value were algebraic and irrational, a field automorphism moving it would contradict the comparison theorem.
 
 The path comparison, the bound on the $K$-theory model and the interpolation theorem behind the span come from [openai/math](https://github.com/openai/math). Steps 2 and 3 draw on [Krisman's work](https://hexagonmath.org/2612.01585v1) on the Rogers dilogarithm. [Goel](https://hexagonmath.org/2612.01631v1) announced injectivity over $\overline{\mathbb Q}$, and we claim no priority for the mathematical result.
 
 ## Read the proof
 
-- [ShortStatements.lean](ShortStatements.lean) states and proves the three main results.
+- [ShortStatements.lean](ShortStatements.lean) states and proves the three main results and the volume identity.
 - [RamakrishnanStatement.lean](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanStatement.lean) has the definitions and [RamakrishnanUnconditionalStatement.lean](RamakrishnanUnconditionalStatement.lean) the full theorem statement. Both depend only on Mathlib.
-- [PROOF.md](PROOF.md) links each step of the proof to its Lean declaration.
+- [PROOF.md](PROOF.md) links the steps of the proof to their Lean declarations.
 
 ## Build with Lake
 
@@ -48,10 +48,12 @@ After the build, run
 ```sh
 lake env lean -DautoImplicit=false -DwarningAsError=true CheckOriginal.lean
 lake env lean --run ReplayShort.lean --audit-only
-lake env leanchecker -v $(awk '$1 == "replaying" { print $2 }' verification.txt)
+for m in $(awk '$1 == "replaying" { print $2 }' verification.txt); do
+  lake env leanchecker -v "$m" || echo "FAILED $m"
+done
 ```
 
-[CheckOriginal.lean](CheckOriginal.lean) writes out the main results from the public definitions and checks the compiled proofs against them. [ReplayShort.lean](ReplayShort.lean) follows every declaration used by the three main results and rejects any other axiom. The last command checks the 36 modules of the proof again with Lean's kernel. It trusts the compiled Mathlib and OpenAI modules. [verification.txt](verification.txt) records the output of these commands.
+[CheckOriginal.lean](CheckOriginal.lean) writes out the main results from the public definitions and checks the compiled proofs against them. [ReplayShort.lean](ReplayShort.lean) follows every declaration used by these results and rejects any other axiom. The last command checks the 37 modules of the proof again with Lean's kernel. It trusts the compiled Mathlib and OpenAI modules. [verification.txt](verification.txt) records the output of these commands.
 
 ## Build without Lake
 
@@ -60,6 +62,7 @@ The Python scripts build the same proof with a separate copy of Lean. They need 
 Set `archive` to the absolute path of [lean-4.34.1-linux.tar.zst](https://github.com/leanprover/lean4/releases/tag/v4.34.1). Set it in a shell at the root of this repository and continue there.
 
 ```sh
+sha256sum --check SHA256SUMS
 here=$PWD
 work=$(mktemp -d)
 cd "$work"
@@ -95,7 +98,7 @@ python3 -B "$here/build_borel.py" --work "$work"
 python3 -B "$here/check_proofs.py" --work "$work" --audit-only
 ```
 
-On 16 December 2026 the last three commands passed, starting from an existing `clean-q23-1` and empty output folders. With `--workers 8`, `build_borel.py` compiled 185 further upstream modules and 11 modules of this repository in about five minutes. The whole sequence has not been run on an empty machine.
+On 16 December 2026 the last three commands passed, starting from an existing `clean-q23-1` and empty output folders. With `--workers 8`, `build_borel.py` compiled 185 further upstream modules and 12 modules of this repository in about five minutes. It first compares the upstream files with the pinned commit. The whole sequence has not been run on an empty machine.
 
 ## Earlier edition
 

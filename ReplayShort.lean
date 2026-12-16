@@ -9,7 +9,8 @@ open Lean
 def roots : List Name := [
   `Ramakrishnan.short_theorem1,
   `Ramakrishnan.short_corollary2,
-  `Ramakrishnan.short_lemma_borel
+  `Ramakrishnan.short_lemma_borel,
+  `Ramakrishnan.short_equation2
 ]
 
 def allowed : List Name := [`propext, `Classical.choice, `Quot.sound]

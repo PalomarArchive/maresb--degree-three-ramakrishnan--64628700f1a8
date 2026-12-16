@@ -4,6 +4,7 @@
 import argparse
 from collections import deque
 import concurrent.futures
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -45,6 +46,7 @@ BOREL_APP_MODULES = [
     ("BorelGTZCocycle", HERE / "BorelGTZCocycle.lean", False),
     ("BorelGL2Surj", HERE / "BorelGL2Surj.lean", False),
     ("RamakrishnanBorel", HERE / "RamakrishnanBorel.lean", False),
+    ("RegulatorVolume", HERE / "RegulatorVolume.lean", False),
     ("ShortStatements", HERE / "ShortStatements.lean", False),
 ]
 
@@ -131,6 +133,18 @@ def main() -> int:
         rel = Path(*mod.split(".")).with_suffix(".olean")
         return (oai_obj / rel).is_file()
 
+    # The example build compares its own modules with the pinned commit. Compare all modules here.
+    base["require"](base["git"](src_root, "rev-parse", "HEAD") == base["PROJECT"], "openai/math revision")
+    blobs = {}
+    for line in base["git"](src_root, "ls-tree", "-r", "HEAD", "--", "OAI").splitlines():
+        meta, name = line.split("\t")
+        blobs[name] = meta.split()[2]
+    for m in topo_all:
+        path = Path(*m.split(".")).with_suffix(".lean")
+        data = (src_root / path).read_bytes()
+        oid = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+        base["require"](blobs.get(path.as_posix()) == oid, f"changed source {m}")
+
     missing = [m for m in topo_all if not has_olean(m)]
     missing_set = set(missing)
     print(f"{version}\nUpstream OAI closure: {len(topo_all)} modules ({len(missing)} to compile)", flush=True)
@@ -149,7 +163,7 @@ def main() -> int:
             src = src_root.joinpath(*mod.split(".")).with_suffix(".lean")
             out = oai_obj.joinpath(*mod.split(".")).with_suffix(".olean")
             out.parent.mkdir(parents=True, exist_ok=True)
-            cmd = [str(lean), "-j1", "-M", str(args.memory_mb), "-R", str(src_root), "-o", str(out), str(src)]
+            cmd = [str(lean), "-j1", "-M", str(args.memory_mb), "-DautoImplicit=false", "-R", str(src_root), "-o", str(out), str(src)]
             run_cmd(cmd, src_root, full_env)
             return time.monotonic() - t0
 

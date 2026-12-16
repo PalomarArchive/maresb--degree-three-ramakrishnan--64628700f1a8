@@ -1,4 +1,4 @@
-"""Run Lean's kernel and closure audit on the four paper declarations."""
+"""Check the main theorems against written-out statements and audit what they depend on."""
 
 import argparse
 import json
@@ -51,11 +51,15 @@ def main():
     report = checks["run"]([*cmd, "PaperTypes.lean"], HERE, env)
     checks["check_axioms"](report, ["Ramakrishnan." + n for n in names])
     print(report, end="", flush=True)
+    report = checks["run"]([*cmd, "CheckOriginal.lean"], HERE, env)
+    checks["check_axioms"](report, ["Ramakrishnan.Short.exact_original_" + n for n in ["main", "relations"]])
+    print(report, end="", flush=True)
     if not args.types_only:
         replay_args = [*cmd, "--run", "Replay.lean"]
         if args.audit_only:
             replay_args.append("--audit-only")
         subprocess.run(replay_args, cwd=HERE, env=env, check=True)
+        subprocess.run([*cmd, "--run", "ReplayShort.lean", "--audit-only"], cwd=HERE, env=env, check=True)
 
 
 if __name__ == "__main__":

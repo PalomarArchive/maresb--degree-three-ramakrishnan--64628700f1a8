@@ -7,21 +7,23 @@ $ lake build (axiom reports of the main results)
 'Ramakrishnan.short_theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Ramakrishnan.short_corollary2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Ramakrishnan.short_lemma_borel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ramakrishnan.short_equation2' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 $ lake env lean -DautoImplicit=false -DwarningAsError=true CheckOriginal.lean
 'Ramakrishnan.Short.exact_original_main' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Ramakrishnan.Short.exact_original_relations' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 $ lake env lean --run ReplayShort.lean --audit-only
-Reachable declarations: 248178
-Reachable modules: 6766 (OAI modules: 2724)
+Reachable declarations: 248194
+Reachable modules: 6767 (OAI modules: 2724)
 Allowed axioms present: [propext, Classical.choice, Quot.sound]
 Audited Ramakrishnan.short_theorem1
 Audited Ramakrishnan.short_corollary2
 Audited Ramakrishnan.short_lemma_borel
+Audited Ramakrishnan.short_equation2
 Closure audit complete (kernel replay delegated to leanchecker).
 
-$ lake env leanchecker -v
+$ lake env leanchecker -v (one module at a time)
 replaying RamakrishnanStatement
 replaying RamakrishnanUnconditionalStatement
 replaying Q23Statement
@@ -57,4 +59,5 @@ replaying BorelMotivicHedge
 replaying BorelGTZCocycle
 replaying BorelGL2Surj
 replaying RamakrishnanBorel
+replaying RegulatorVolume
 replaying ShortStatements
