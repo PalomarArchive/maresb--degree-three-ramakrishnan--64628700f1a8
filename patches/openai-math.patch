@@ -1,0 +1,1032 @@
+diff --git a/lean/OAI/NumberTheory/Transcendence/Arith/Local/KW.lean b/lean/OAI/NumberTheory/Transcendence/Arith/Local/KW.lean
+index c95f3f25c04432b2215340cb41b598b7ce2dd4e4..33dcd5a8bdf2517e3f633d72155e582ca4345de5 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Local/KW.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Arith/Local/KW.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Arith.Local.ModCyc
+ public import OAI.NumberTheory.Transcendence.PadicLogarithms.Log.Def
+ import OAI.NumberTheory.Transcendence.Arith.ArchCyc
+@@ -61,10 +63,12 @@ local notation "p" => (P.val : ℕ)
+
+ private def i : qbar →+* Qpbar p := Classical.arbitrary _
+
+-private theorem exists_gen :
+-    ∃ g : inertia p,
+-      fundamental p 2 g ≠ 1 ∧
+-      ∀ x, x ∈ Subgroup.zpowers (modCyc p (resQ (i P) g)) := by
++-- Keep the predicate identical in choose and choose_spec, including its instances.
++private structure IsGenerator (g : inertia p) : Prop where
++  nontrivial : fundamental p 2 g ≠ 1
++  generates : ∀ x, x ∈ Subgroup.zpowers (modCyc p (resQ (i P) g))
++
++private theorem exists_gen : ∃ g, IsGenerator P g := by
+   obtain ⟨z, hz⟩ := IsCyclic.exists_generator (α := (ZMod p)ˣ)
+   obtain ⟨g₀, hg₀, he⟩ := modCyc_inertia_prime_surjective (i P) z
+   let g : inertia p := ⟨_, hg₀⟩
+diff --git a/lean/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean b/lean/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
+index 13b300a8dac697f6e44cae0fdbbcff8b9df3fd42..1987c3f97a836de1703d62740504c4eb245e3943 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import Mathlib.Topology.Algebra.Group.Units
+ public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
+ public import Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification
+@@ -83,11 +85,11 @@ def f : ℕ := v.asIdeal.inertiaDeg ℤ
+ def deg : ℕ := v.e * v.f
+
+ lemma e_pos : 0 < v.e := by
+-  let : AddMonoid.FG (𝓞 K) := AddMonoid.fg_of_addGroup_fg
++  let : AddMonoid.FG (𝓞 K) := inferInstance
+   exact Ideal.ramificationIdx_pos ..
+
+ lemma f_pos : 0 < v.f := by
+-  let : AddMonoid.FG (𝓞 K) := AddMonoid.fg_of_addGroup_fg
++  let : AddMonoid.FG (𝓞 K) := inferInstance
+   exact Ideal.inertiaDeg_pos ..
+
+ lemma deg_pos : 0 < v.deg := Nat.mul_pos v.e_pos v.f_pos
+diff --git a/lean/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean b/lean/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
+index dfc26267d80e7358895744e820aaae05d3c009a3..d442f96b352585fb53be548a099eff6ddd8829ce 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
+ import Mathlib.RingTheory.Valuation.Integral
+
+@@ -58,8 +60,7 @@ lemma valToReal_strictMono : StrictMono v.valToReal :=
+
+ private lemma toNNReal_exp {b : ℝ≥0} (hb : b ≠ 0) (n : ℤ) :
+     (WithZeroMulInt.toNNReal hb (exp n) : ℝ) = (b : ℝ) ^ n := by
+-  rw [WithZeroMulInt.toNNReal_neg_apply _ (by simp), NNReal.coe_zpow]
+-  simp [WithZero.exp]
++  rw [WithZeroMulInt.toNNReal_neg_apply _ (by simp), NNReal.coe_zpow, WithZero.log_exp]
+
+ @[simp] lemma valToReal_zero : v.valToReal 0 = 0 := rfl
+
+diff --git a/lean/OAI/NumberTheory/Transcendence/Curves/RCost/Height.lean b/lean/OAI/NumberTheory/Transcendence/Curves/RCost/Height.lean
+index 24cf92cb1bfed4e2b729cc95188212150a1c44ba..590e04d5f8517d4a86321f987fd024ff1c4e888a 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/RCost/Height.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Curves/RCost/Height.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ import OAI.NumberTheory.Transcendence.Arith.Gauge.AbsoluteLaws
+ public import OAI.NumberTheory.Transcendence.Arith.Gauge.Exact
+ public import OAI.NumberTheory.Transcendence.Curves.RCost.Division
+@@ -503,6 +505,7 @@ theorem igood (f : Fin A.deg → A →ₐ[L.R] T) : Good (P := Place) (gi f c) :
+ theorem egood (hc : Contains f) : Good (P := Place) (hc.ge c) :=
+   hc.ge_good Place b.rhs.ord
+
++set_option synthInstance.maxHeartbeats 200000 in
+ theorem edge_cost (hc : Contains f) :
+     costOf (hc.ge c) ≤ 30 * err E (cap A * cap T) := by
+   obtain ⟨e,s,he⟩ := hc.edge_descent
+@@ -518,6 +521,7 @@ theorem edge_cost (hc : Contains f) :
+       swap_err' (dim_H T) b.mean_nonneg (by norm_num) b.lhs.boundary_cost +
+       swap_err (dim_H A) b.mean_nonneg (by norm_num) b.rhs.boundary_cost
+
++set_option synthInstance.maxHeartbeats 200000 in
+ /-- The image has bulk contribution from the splitting cover only. -/
+ theorem image_cost (hc : Contains f) :
+     costOf (gi f c) ≤ A.deg * base T c + 40 * err E (cap A * cap T) := by
+@@ -539,6 +543,7 @@ theorem image_cost (hc : Contains f) :
+ theorem tw_good (n : ℕ) : Good (P := Place) (gtw A T c n) :=
+   gtw_good Place b.lhs.ord b.rhs.ord n
+
++set_option synthInstance.maxHeartbeats 200000 in
+ theorem along (hf : Splits f) :
+     costOf (gtw A T c (B L)) ≤
+       costOf (gtw A T c (pred L)) + A.deg * base T c + 54 * err E (cap A * cap T) := by
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPBatch.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPBatch.lean
+index ad9a03545211e50da745b8e44899c9c3b45bda91..9ccb92ed20016d5a4f7e5bb07279b7f3fc315ee6 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPBatch.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/PPBatch.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Deep.Absolute.PPEvalAction
+ public import OAI.NumberTheory.Transcendence.Deep.Absolute.WeaveEt
+ public import OAI.NumberTheory.Transcendence.Deep.Integral.PeriodCup
+@@ -78,6 +80,28 @@ private lemma move_batch_tm (a : PC p L) (x : Y.ETZ p i) :
+   exact pull_lower (fine_le h) (twist g) (PP.onInt g)
+     (baseO_twist g) a x
+
++/- `left (arith p)` is `SFT.forget` by definition.  Identify the two in the second
++factor first: checking `tmul_pullETZX` in one step unfolds the tensor product. -/
++
++private lemma tmul_left (c : PC p K) (z : X.ETZX (SFT.forget (Sp (Qpbar p))) p i) :
++    (c ⊗ₜ[ℤ_[p]] (show X.ETZX (left (arith p)) p i from z) :
++      PC p K ⊗[ℤ_[p]] X.ETZX (left (arith p)) p i) =
++    (c ⊗ₜ[ℤ_[p]] z : PC p K ⊗[ℤ_[p]] X.ETZX (SFT.forget (Sp (Qpbar p))) p i) := rfl
++
++private lemma pullETZX_left (f : Along X Y (Sp.map g.toRingHom))
++    (y : (Y.map (bc g)).ETZX (left (arith p)) p i) :
++    pullETZX (left (arith p)) p i f.hom y =
++      pullETZX (SFT.forget (Sp (Qpbar p))) p i f.hom y := rfl
++
++private lemma tmul_pullETZX (c : PC p K) (f : Along X Y (Sp.map g.toRingHom))
++    (y : (Y.map (bc g)).ETZX (left (arith p)) p i) :
++    (c ⊗ₜ[ℤ_[p]] pullETZX (left (arith p)) p i f.hom y :
++      PC p K ⊗[ℤ_[p]] X.ETZX (left (arith p)) p i) =
++    c ⊗ₜ[ℤ_[p]] pullETZX (SFT.forget (Sp (Qpbar p))) p i f.hom y :=
++  (congrArg (fun z : X.ETZX (left (arith p)) p i => c ⊗ₜ[ℤ_[p]] z)
++    (pullETZX_left g f y)).trans
++      (tmul_left c (pullETZX (SFT.forget (Sp (Qpbar p))) p i f.hom y))
++
+ private lemma res_batch_tm (f : Along X Y (Sp.map g.toRingHom)) (a : PC p L) (x : Y.ETZ p i) :
+     (vAct p n).ops.res h g f (batch p n L Y i (a ⊗ₜ[ℤ_[p]] x)) =
+       batch p n K X i (pushPC h le_rfl g a ⊗ₜ[ℤ_[p]] f.pullETZ p i x) := by
+@@ -96,13 +120,21 @@ private lemma res_batch_tm (f : Along X Y (Sp.map g.toRingHom)) (a : PC p L) (x
+   refine (PM.hpull_period _ _ _ _ _ _).trans ?_
+   apply congrArg (period p (fine K) n (baseO p) X i)
+   dsimp only [z]
+-  rw [LinearMap.baseChange_tmul, pullzet p f x y hy]; rfl
++  rw [LinearMap.baseChange_tmul, pullzet p f x y hy]
++  exact tmul_pullETZX g _ f y
+
+ variable (p)
+
+ lemma batch_morph (n : ℕ) :
+     Morph (periodsZOps p) (vAct p n).ops (batch p n) where
+-  shift h x := (PM.shift_period p (fine _) n (baseO p) h x).symm
++  shift {L X s j i} h x := by
++    have e₁ : batch p n L X j ((periodsZOps p).shift h x) =
++        PM.period p (fine L) n (baseO p) X j
++          ((X.shiftETZX (left (arith p)) p h).toLinearMap.baseChange _ x) := rfl
++    have e₂ : X.HShift (vPlus p (fine L) n (arith p)).cdga.cx.Rsections h
++        (PM.period p (fine L) n (baseO p) _ i x) =
++        (vAct p n).ops.shift h (batch p n L (X.shift s) i x) := rfl
++    exact (e₁.trans (PM.shift_period p (fine _) n (baseO p) h x).symm).trans e₂
+   cross h x y := PM.period_tensorPair p (fine _) n (baseO p) h x y
+   res {L K X Y i} h g f x := by
+     change PC p L ⊗[ℤ_[p]] Y.ETZ p i at x
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/WeaveEt.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/WeaveEt.lean
+index 7fc1e05616ffe6b4aaabe08abadef8504a1201aa..ee4cb23235e355079be369f69ee8887de3949533 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/WeaveEt.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Absolute/WeaveEt.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Deep.Absolute.Weave
+ public import OAI.NumberTheory.Transcendence.Deep.Absolute.PPTrunc
+
+@@ -76,7 +78,7 @@ lemma pay_morph : Morph (periodsZOps p) (periodsOps p)
+     change pay _ (tensorCoeff (pushPC h _ g) _) = _
+     rw [pushPC, tensorCoeff_comp, pay_lower]
+     exact congrArg (tensorCoeff (BT.lower h)) (pay_along g f x)
+-  shift h x := pay_shift h x
++  shift _ _ := tensorUp_baseChange ..
+   cross h x y := pay_cross h x y
+
+ lemma periods_bijective (L X i) (n : ℕ) :
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Artin/Cross.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Artin/Cross.lean
+index 49ad38ebda651492c0fc4ab43a1e72d9b22b5380..720e485f1b01e4845a2ce5c8b0806f105d321792 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Artin/Cross.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Artin/Cross.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Geo.Betti.CoeffH
+ public import OAI.NumberTheory.Transcendence.Deep.Artin.BETOps
+ public import OAI.NumberTheory.Transcendence.Geo.Betti.ZigCup
+@@ -141,7 +143,7 @@ variable {i} in
+ lemma BETIsoZ_δB (f : X ⟶ Z) (e : i+1=j) (x) :
+     (cone f).BETIsoZ s p j (δB s ℤ_[p] f e x) =
+       δETZX (SFT.forget _) p f e (X.BETIsoZ s p i x) :=
+-  (BETOp_delta s p f e).isoZ x
++  BETOp.isoZ (X := cone f) (BETOp_delta s p f e) x
+
+ variable (X) {i} in
+ lemma BETIsoZ_shiftB {d} (e : d+j=i) (x) :
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Et/Adic.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Et/Adic.lean
+index ed8be34ad7060e4bb295e035ae4e3eb0d04b1192..1196dd8f6fe1e267edfdaa4934cf5bfc7f4667b0 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Et/Adic.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Et/Adic.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Deep.Et.Cohom
+ public import OAI.NumberTheory.Transcendence.Deep.ATower.Base
+
+@@ -353,7 +355,7 @@ namespace Cell
+ variable (X F)
+
+ /-- Tower for adic étale cohomology. -/
+-abbrev etTowerX : ATower.{1} p where
++def etTowerX : ATower.{1} p where
+   X n := X.HEX F (ZMod (p^n)) i
+   kill n x := by rw [← Nat.cast_smul_eq_nsmul (ZMod (p^n)), ZMod.natCast_self, zero_smul]
+   map h := X.postEX F i ((ATower.base p).map h)
+@@ -366,6 +368,10 @@ abbrev etTowerX : ATower.{1} p where
+         (ATower.base p).map (h.trans g) := AddMonoidHom.ext (ATower.map_map _ h g)
+     rw [← postEX_comp_apply, e]
+
++-- Preserve elaborator transparency, while the kernel can first compare the arguments.
++set_option allowUnsafeReducibility true in
++attribute [reducible] etTowerX
++
+ lemma etTowerX_map {m n} (h : m ≤ n) :
+     (X.etTowerX F p i).map h = X.postEX F i ((ATower.base p).map h) := rfl
+
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Et/IntegralBC.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Et/IntegralBC.lean
+index 53dae7b89a25066c0f6a7775a4a5e302d624ddc4..4403e12f17cf185203cbb590ca3c902459668439 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Et/IntegralBC.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Et/IntegralBC.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Deep.Et.LocalSpec
+ import OAI.NumberTheory.Transcendence.Geo.Topos.Radjoint
+ import OAI.NumberTheory.Transcendence.Deep.Et.Integral
+@@ -45,6 +47,11 @@ lemma bijOn (sq : IsPullback j g f i) [IsIntegralHom f] {y : Y'.GeomPt}
+   rw [← (h.bijOn g).image_eq, ← Set.bijOn_comp_iff (h.bijOn g).injOn]
+   exact (h'.bijOn f).comp (Set.bijOn_univ.mpr e.bijective)
+
++-- Cancel a bijection before specializing to the base change maps.
++lemma cancel_bijective {L M N : Cx} (a : L ⟶ₖ M) (b : M ⟶ₖ N) (n : ℤ)
++    (ha : Bijective (a.f n)) (hc : Bijective ((b.comp a).f n)) : Bijective (b.f n) :=
++  (Function.Bijective.of_comp_iff _ ha).mp hc
++
+ lemma center (sq : IsPullback j g f i) [IsIntegralHom f] {y : Y'.GeomPt}
+     (h : IsStrictCenter y.center) (h' : IsStrictCenter (y.push i).center)
+     (A : CxSh (EtSite X)) (n : ℤ) :
+@@ -54,12 +61,10 @@ lemma center (sq : IsPullback j g f i) [IsIntegralHom f] {y : Y'.GeomPt}
+   have := IsTuft.of_integral f h'
+   have := IsTuft.of_integral g h
+   let B := (map j).pullCx A
+-  let u := (map j).pullCxArrow A
+-  apply Function.Bijective.of_comp_iff _
+-    ((map f).pushToStalk_bijective A h'.etCenter n) |>.mp
+-  change Bijective ((((u.push _ _ _ (cart sq)).app y).comp
+-    ((map f).pushToStalk A (map i y))).f n)
+-  rw [u.pushToStalk]
++  refine cancel_bijective ((map f).pushToStalk A (map i y)) _ n
++    ((map f).pushToStalk_bijective A h'.etCenter n) ?_
++  unfold Geom.pushBcArrow
++  rw [CxSh.Arrow.pushToStalk]
+   exact ((map g).pushToStalk_bijective B h.etCenter n).comp (CxSh.tuft_pull j (bijOn sq h h'))
+
+ lemma paste_iff {X'' Y'' : Scheme.{0}} {k : X'' ⟶ X'} {l : Y'' ⟶ Y'} {h : X'' ⟶ Y''}
+@@ -105,6 +110,11 @@ lemma push_bc [EtLocalBC.{u}] (sq : IsPullback j g f i) [IsIntegralHom f]
+   exact (field t _).at_horiz (h := cart sq)
+     ((paste_iff sq t A).mp (field (y := y.push i) (t.paste_horiz sq) A)) _
+
++lemma bc_qiso {U V W T : Site} {i : Geom V U} {g : Geom W V} {f : Geom T U} {j : Geom W T}
++    {A : CxSh T} {e : i.comp g = f.comp j} (h : Geom.PushBaseChange e A) (z : V.pt) :
++    ((Geom.pushBcArrow e A).app z).Qiso :=
++  Cx.Hom.qiso_of_bijective _ (h z)
++
+ lemma push_qiso [EtLocalBC.{u}] [EtLocalBC.{v}] [IsIntegralHom f]
+     {A : CxSh.{_,u} (EtSite X)} {B : CxSh.{_,v} (EtSite X)}
+     {c : A.Hom B} (h : c.Qiso) :
+@@ -122,10 +132,10 @@ lemma push_qiso [EtLocalBC.{u}] [EtLocalBC.{v}] [IsIntegralHom f]
+     apply (g.pushToStalk_qiso _ hz.etCenter).cancel_right
+     rw [d.pushToStalk]
+     exact (g.pushToStalk_qiso _ hz.etCenter).comp (CxSh.tuft_qiso (u := d) (fun p => h (j p)))
+-  apply (Cx.Hom.qiso_of_bijective _ (field sq B z)).cancel_left
++  apply (bc_qiso (field sq B) z).cancel_left
+   change (((Geom.pushBcArrow (cart sq) B).comp (c.push (map f)).arrow).app z).Qiso
+   rw [← Geom.pushBcArrow_naturality]
+-  exact q.comp (Cx.Hom.qiso_of_bijective _ (field sq A z))
++  exact q.comp (bc_qiso (field sq A) z)
+
+ open EtSite (pushEval)
+
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Et/LocalBC.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Et/LocalBC.lean
+index d5fd24496e7aa325aaf402ae525f3c0f37fe217b..a013946224cb53aa4d80860158f2c743f593df9d 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Et/LocalBC.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Et/LocalBC.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Deep.Et.LocalSpec
+ public import OAI.NumberTheory.Transcendence.Deep.Et.Continuity
+ public import OAI.NumberTheory.Transcendence.Geo.Topos.PushFiber
+@@ -129,9 +131,12 @@ lemma locLift_up {x : Y.GeomPt} (h : (EtSite Y).Gen y x) (i : y.LocStage) :
+   rw [← y.span_locLiftAt i]
+   exact congrArg (OverPoint.mk _) (h.hom_on _)
+
+-@[implicit_reducible] def presentation :
+-    (base sq).et.FiberPresentation (map f) y (map j)
+-      (EtSite.fiberTrans sq.toCommSq) where
++-- Use only the formula for the lifted points. Specialize the transformation
++-- after the two compatibility proofs, so they need never unfold its casts.
++@[implicit_reducible] def presentation
++    (τ : (constPt (Y := EtSite Y) (EtSite Z) y).Trans ((map f).comp (map j)))
++    (ht : ∀ p : Z.GeomPt, (τ.app p).liftLoc.up = p.push g) :
++    (base sq).et.FiberPresentation (map f) y (map j) τ where
+   toBased := based sq
+   U := y.locChart
+   t i := y.locLiftAt i
+@@ -141,9 +146,9 @@ lemma locLift_up {x : Y.GeomPt} (h : (EtSite Y).Gen y x) (i : y.LocStage) :
+     apply total_ext
+     · exact congrArg (fun k : Geom _ _ => k.pt p) ((based sq).proj i)
+     · change (p.push _).push (ob sq i).snd =
+-        (((EtSite.fiberTrans sq.toCommSq).app p).on (U := y.locChart i) _).up
+-      refine Eq.trans ?_ (locLift_up ((EtSite.fiberTrans sq.toCommSq).app p) i).symm
+-      rw [EtSite.fiberTrans_up, ← push_comp, ← push_comp, (cartesian sq).w]
++        ((τ.app p).on (U := y.locChart i) _).up
++      refine Eq.trans ?_ (locLift_up (τ.app p) i).symm
++      rw [ht, ← push_comp, ← push_comp, (cartesian sq).w]
+       rfl
+   compat_step {i k} e := by
+     refine ⟨y.locChartMap e, Lift.ext (y.locLiftAt_map e), fun p => ?_⟩
+@@ -161,14 +166,15 @@ public lemma fiber_qiso [EtCoherence] [SiteTower.Continuity.{1,1,0,u,v}]
+     [QuasiCompact f] [QuasiSeparated f]
+     {A : CxSh.{_,u} (EtSite X)} {B : CxSh.{_,v} (EtSite Z)}
+     (u : A.Arrow B) (e : u.base = map j)
+-    (τ : (constPt (EtSite Z) y).Trans ((map f).comp u.base))
++    (τ : (constPt (Y := EtSite Y) (EtSite Z) y).Trans ((map f).comp u.base))
+     (ht : ∀ p : Z.GeomPt,
+       (Site.Gen.liftLoc (x := y)
+         (Geom.Trans.app (f := Geom.constPt (Y := EtSite Y) (EtSite Z) y)
+           (f' := (map f).comp u.base) τ p)).up = p.push g)
+     (ha : A.BoundedBelow) (hb : B.BoundedBelow) (hu : u.Qiso) :
+     (u.RpushFiber (map f) y τ).Qiso := by
+-  refine (presentation sq).RpushFiber_qiso_of_base (σ := τ) u
++  refine (presentation sq (EtSite.fiberTrans sq.toCommSq)
++    (EtSite.fiberTrans_up sq.toCommSq)).RpushFiber_qiso_of_base (σ := τ) u
+     (base sq).continuous_et ha hb hu ?_ e ?_
+   · intro i
+     apply Cx.Hom.qiso_of_bijective
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Lisse/CellMatrices.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Lisse/CellMatrices.lean
+index faa58beba93acc0a7aecfaf44a9a16126035fc4b..12f2bc6b05498f9790665d82e614049559c7bc31 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Lisse/CellMatrices.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Lisse/CellMatrices.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Deep.Lisse.CellPath
+ public import OAI.NumberTheory.Transcendence.Deep.ATower.Finite
+ public import OAI.NumberTheory.Transcendence.Geo.Betti.IntegralGL
+@@ -98,6 +100,24 @@ theorem coords_trans (g : EtPath x y) (h : EtPath y z) (a) :
+   obtain ⟨a, rfl⟩ := ((P.adic p).trETZ l m g).surjective a
+   rw [← AdicReady.trETZ_trans, coords_trETZ, coords_trETZ]
+
++-- Transport the integral class and its reduction at a finite level together.
++-- Leave the endpoints and lifts arbitrary until after this argument.
++open CategoryTheory in
++theorem coords_lift {T : Scheme.{0}} {u : T ⟶ S} {B : Cell (SFT T)}
++    {f : Along B A u} (hf : f.IsCart) (g : EtPath x y)
++    (s : y.Lift u) (t : z.Lift u) (k : EtPath s.up t.up)
++    (j : Along m.cell B s.hom) (hj : j.base ≫ f.base = m.arrow.base)
++    (j' : Along n.cell B t.hom) (hj' : j'.base ≫ f.base = n.arrow.base)
++    {r : ℕ} {a : B.Het (ZMod (p^r)) i} {β : m.cell.ETZ p i}
++    (e : j.pullHet _ i a = β r) :
++    ∃ γ : n.cell.ETZ p i,
++      (P.integral p n (g.trans (s.pushPath t k))).coords γ = (P.integral p m g).coords β ∧
++        j'.pullHet _ i a = γ r := by
++  refine ⟨(P.adic p).trETZ m n (s.pushPath t k) β,
++    P.coords_trans p m n g (s.pushPath t k) β, ?_⟩
++  rw [AdicReady.trETZ_apply, ← e]
++  exact (((P.adic p).ready r).trHet_pushPath m n hf s t k j hj j' hj' a).symm
++
+ omit [EtCellPBC] [Fintype I] in
+ theorem matrix_ext {A B : Matrix I I ZHat}
+     (h : ∀ p, A.map (ZHat.localMap p) = B.map (ZHat.localMap p)) : A = B :=
+@@ -418,10 +438,21 @@ namespace Frame
+
+ variable {I : Type} [Fintype I] [DecidableEq I] (P : Frame S I)
+
++-- Align the cell in the integral basis with the one in BaseTransport
++-- before taking coordinates at several fibers.
++def basis_atPt (p : ℕ) [Fact p.Prime] (g : (kit S.base).Arrow y) :
++    Module.Basis I ℚ_[p] ((S.atPt y.x).ET p S.r) :=
++  P.basis p (leg S y) g
++
++omit [Fintype I] [DecidableEq I] in
++theorem integral_atPt (p : ℕ) [Fact p.Prime] (g : (kit S.base).Arrow y) :
++    IntegralBasis ((S.atPt y.x).etTower p S.r).toRat (basis_atPt P p g) :=
++  P.integral p (leg S y) g
++
+ def transport : BaseTransport S I (kit S.base) where
+   rhoC := P.rho
+-  basis {y} p _ := P.basis p (leg S y)
+-  integral {y} p _ := P.integral p (leg S y)
++  basis {y} p _ := basis_atPt P p
++  integral {y} p _ := integral_atPt P p
+   equivFun_pre {y} p _ := P.equivFun_pre p (leg S y)
+   equivFun_change {y z} p _ f g β := by
+     rw [← trET_change (P.adic p) f]
+@@ -438,12 +469,9 @@ def transport : BaseTransport S I (kit S.base) where
+       exact (extend_mu S.base g t u k n ζ b hb (by rw [et]; exact e)).trans
+         (DFunLike.congr_fun eu b)
+     · intro p _ n β a e
+-      refine ⟨(P.adic p).trETZ (leg S y) (leg S z) (t.pushPath u k) β,
+-        P.coords_trans p (leg S y) (leg S z) g (t.pushPath u k) β, ?_⟩
+-      rw [AdicReady.trETZ_apply, ← e]
+-      exact ((P.ready (p^n)).trHet_pushPath (leg S y) (leg S z) (S.isCart_ptOrd x hx) t u k
++      exact P.coords_lift p (leg S y) (leg S z) (S.isCart_ptOrd x hx) g t u k
+         (S.change i hi) (change_leg (y := y) i hi hx)
+-        (S.change j hj) (change_leg (y := z) j hj hx) a).symm
++        (S.change j hj) (change_leg (y := z) j hj hx) e
+
+ theorem basis_start (p : ℕ) [Fact p.Prime] :
+     P.transport.basis p (kit S.base).start = P.b p :=
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/PBC/Stone.lean b/lean/OAI/NumberTheory/Transcendence/Deep/PBC/Stone.lean
+index 05ab215e3c28ba1df3c7e81f5f10580a450f5a5f..bae3500064cd98142aed58ced897f251829d123d 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/PBC/Stone.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/PBC/Stone.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Deep.Et.Site
+ public import Mathlib.Topology.Separation.Profinite
+ public import Mathlib.Topology.Connected.Separation
+@@ -104,7 +106,7 @@ public instance : PartialOrder (Index x) where
+   le i j := j.set ≤ i.set ∧ i.height.down ≤ j.height.down
+   le_refl _ := ⟨le_rfl, le_rfl⟩
+   le_trans _ _ _ h h' := ⟨h'.1.trans h.1, h.2.trans h'.2⟩
+-  le_antisymm _ _ h h' := Index.ext (h'.1.antisymm h.1) (ULift.ext _ _ (h.2.antisymm h'.2))
++  le_antisymm _ _ h h' := Index.ext (h'.1.antisymm h.1) (ULift.ext (h.2.antisymm h'.2))
+
+ public instance : IsDirectedOrder (Index x) where
+   directed i j :=
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean
+index e9036f64f3e5ae2470e6228afc51501ed006c6bd..97108cc9dba3a23ac19b7dbe86f0332d6b65b478 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Deep.Relative.Lens
+ public import OAI.NumberTheory.Transcendence.Deep.Absolute.PPProjective
+
+@@ -129,6 +131,39 @@ lemma getTicket (pp : PP) [pp.Model] {m : ℕ} (b : Bound S (chart S d) m)
+     (S.smooth_atPt q.x q.hx) (S.projective_atPt q.x)
+     (q.overCenter D g) (q.square D g) (D.mapN_placeN b (q.here g d) q.hx y)
+
++/-! The two period maps agree definitionally.  Compare them in small steps:
++checking `period_toPiece` in one go unfolds both tensor products. -/
++
++private lemma baseChange_toLinearMap {R A M N : Type*} [CommRing R] [CommRing A] [Algebra R A]
++    [AddCommGroup M] [AddCommGroup N] [Module R M] [Module R N]
++    (e : M ≃ₗ[R] N) (t : A ⊗[R] M) :
++    e.toLinearMap.baseChange A t = e.baseChange R A M N t := rfl
++
++private lemma diagramEt_eq :
++    (q.lens g d).diagramEt = S.markCell.mapETZX q.fiber (SFT.forget _) p S.r := rfl
++
++private lemma toPiece_eq (m : ℕ) (t : PP.PC p m ⊗[ℤ_[p]] (S.atPt q.x).ETZ p S.r) :
++    toPiece S.markCell S.r q.fiber m t =
++      (S.markCell.mapETZX q.fiber (SFT.forget _) p S.r).toLinearMap.baseChange (PP.PC p m) t :=
++  rfl
++
++private lemma diagram_eq (m : ℕ) (t : PP.PC p m ⊗[ℤ_[p]] (S.atPt q.x).ETZ p S.r) :
++    (q.lens g d).diagram m t =
++      (q.lens g d).diagramEt.toLinearMap.baseChange (PP.PC p m) t :=
++  (baseChange_toLinearMap (A := PP.PC p m) (q.lens g d).diagramEt t).symm
++
++private lemma toPiece_diagram (m : ℕ) (t : PP.PC p m ⊗[ℤ_[p]] (S.atPt q.x).ETZ p S.r) :
++    toPiece S.markCell S.r q.fiber m t = (q.lens g d).diagram m t :=
++  (toPiece_eq q m t).trans
++    ((congrArg (fun e => LinearMap.baseChange (PP.PC p m) (LinearEquiv.toLinearMap e) t)
++      (diagramEt_eq (d := d) q g)).symm.trans (diagram_eq q g m t).symm)
++
++private lemma period_toPiece (m n : ℕ) (t : PP.PC p m ⊗[ℤ_[p]] (S.atPt q.x).ETZ p S.r) :
++    PM.period p (.fine m) n ((baseO p).reindex q.fiber) S.markCell S.r
++        (toPiece S.markCell S.r q.fiber m t) = (q.lens g d).period m n t :=
++  congrArg (PM.period p (.fine m) n ((baseO p).reindex q.fiber) S.markCell S.r)
++    (toPiece_diagram q g m t)
++
+ variable (m n : ℕ)
+
+ lemma lift_param :
+@@ -162,6 +197,6 @@ lemma basin_reflects [Primitive.{0, 0}] (pp : PP) [pp.Model] (m : ℕ)
+   rw [basin_period]
+   have w := a n
+   rw [q.evaluate D g] at w
+-  exact w.symm
++  exact w.symm.trans (q.period_toPiece g m n t)
+
+ end OAI.NumberTheory.Transcendence.Deep.Rel
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/Tray/PDFil.lean b/lean/OAI/NumberTheory/Transcendence/Deep/Tray/PDFil.lean
+index 499ad36bf61eb7ed77f7437c71142becd1298f52..b34ee94690d6bf710cbf2ca0fa08cdc018df21c4 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Tray/PDFil.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/Tray/PDFil.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Deep.Tray.Residue
+
+ /-!
+@@ -270,10 +272,13 @@ lemma transfer_ideal {I : Ideal A} {J : Ideal B} {e : A ≃+* B}
+
+ variable (D)
+
++lemma F_mul_mem_right {i : ℕ} (a : A) {x : A} (h : x ∈ D.F i) : x * a ∈ D.F i :=
++  (D.F i).mul_mem_right a h
++
+ @[implicit_reducible] def onlyIdeal (i : ℕ) : (CDGA.only A).DGIdeal where
+   __ := (D.F i).toAddSubgroup
+   mul_mem_left' x _ := (D.F i).mul_mem_left x
+-  mul_mem_right' x _ := (D.F i).mul_mem_right x
++  mul_mem_right' x _ h := D.F_mul_mem_right x h
+   sign_mem' hx := hx
+   d_mem' _ := (D.F i).zero_mem
+
+diff --git a/lean/OAI/NumberTheory/Transcendence/Deep/TraySh/SchemeUProof.lean b/lean/OAI/NumberTheory/Transcendence/Deep/TraySh/SchemeUProof.lean
+index f220731eabcf5d53a609ebf15d05a7aa1e743d5a..9aeb13fb557449f3548a693b802207e5c53dc258 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/TraySh/SchemeUProof.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Deep/TraySh/SchemeUProof.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Deep.TraySh.SchemeU
+ public import OAI.NumberTheory.Transcendence.Deep.TraySh.PinBC
+ public import OAI.NumberTheory.Transcendence.Geo.QC.Comparison
+@@ -294,23 +296,38 @@ private local instance (M : J ⥤ SchFT A) (i) :
+     LocallyOfFiniteType (π (vertex M i)) := by
+   rw [π_vertex]; infer_instance
+
++-- The two parts are separate declarations to bound the memory used by the kernel.
++private lemma finite_hcell
++    [Tray.U.GrFinite.{0, 0, 0}] [Tray.U.GrLocality.{0, 0, 0, 0, 0}] [QC.CohFinite.{0}]
++    {A : Type} [CommRing A] [IsNoetherianRing A]
++    {J : Type} [SmallCategory J] (M : J ⥤ SchFT A) (hp : ∀ i, IsProjective (M.obj i).π)
++    (m : ℕ) (W : Cell J) (n : ℤ) :
++    Module.Finite A ((u M m).hcell W n) := by
++  refine (Cell.isHFinite_coh (u M m).cdga.cx.Rsections W (fun j => ?_)).finite n
++  have : IsProjective (π (vertex M (W.X j))) := by rw [π_vertex]; exact hp _
++  exact PLRingSh.Chart.finite (vertex M (W.X j)) m
++
++private lemma baseChange_hcell
++    [Tray.U.GrFinite.{0, 0, 0}] [Tray.U.GrLocality.{0, 0, 0, 0, 0}] [QC.CohFinite.{0}]
++    {A B : Type} [CommRing A] [CommRing B] [IsNoetherianRing A]
++    {σ : A →+* B} (l : Pin.Loc σ)
++    {J : Type} [SmallCategory J] {M : J ⥤ SchFT A} {N : J ⥤ SchFT B}
++    (a : SFT.CartNat (Sp.map σ) N M) (m : ℕ) (W : Cell J) (n : ℤ) :
++    IsBC σ ((pull a m).hcell W n) := by
++  refine (W.hbc_cohNat (pull a m).cdga.cx.rg l.flat (fun j => ?_)).isBC n
++  let i := W.X j
++  have := AlgebraicGeometry.QuasiCompact.compactSpace_of_compactSpace (M.obj i).π
++  have := quasiSeparatedSpace_of_quasiSeparated (M.obj i).π
++  exact loc (vertex M i) (vertex N i) l
++    ((toLog (M := M) (X := fam N) a.toNat).app i)
++    (by rw [π_vertex, π_vertex]; exact (a.app i).pb)
++    (PLRingCoeffs.Chart.congr_app (overCart a).pl i) m
++
+ public theorem Facts.assemblyStep
+     [Tray.U.GrFinite.{0, 0, 0}] [Tray.U.GrLocality.{0, 0, 0, 0, 0}] [QC.CohFinite.{0}] :
+     Facts where
+-  finite M hp m W n := by
+-    refine (Cell.isHFinite_coh (u M m).cdga.cx.Rsections W (fun j => ?_)).finite n
+-    have : IsProjective (π (vertex M (W.X j))) := by rw [π_vertex]; exact hp _
+-    exact PLRingSh.Chart.finite (vertex M (W.X j)) m
+-  baseChange {A B} _ _ _ {σ} S hl {J} _ {M N} a m W n := by
+-    have l : Pin.Loc σ := ⟨S, hl⟩
+-    refine (W.hbc_cohNat (pull a m).cdga.cx.rg l.flat (fun j => ?_)).isBC n
+-    let i := W.X j
+-    have := AlgebraicGeometry.QuasiCompact.compactSpace_of_compactSpace (M.obj i).π
+-    have := quasiSeparatedSpace_of_quasiSeparated (M.obj i).π
+-    exact loc (vertex M i) (vertex N i) l
+-      ((toLog (M := M) (X := fam N) a.toNat).app i)
+-      (by rw [π_vertex, π_vertex]; exact (a.app i).pb)
+-      (PLRingCoeffs.Chart.congr_app (overCart a).pl i) m
++  finite M hp m W n := finite_hcell M hp m W n
++  baseChange {A B} _ _ _ {σ} S hl {J} _ {M N} a m W n := baseChange_hcell ⟨S, hl⟩ a m W n
+
+ end Deep.SchemeU
+ end OAI.NumberTheory.Transcendence
+diff --git a/lean/OAI/NumberTheory/Transcendence/Geo/Cx/Basic.lean b/lean/OAI/NumberTheory/Transcendence/Geo/Cx/Basic.lean
+index 3e005a1e9add8f383457f8acb13409a61f71f108..8b99f04bb2b3f5ef50284d7264991e99f12981dd 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Geo/Cx/Basic.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Geo/Cx/Basic.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import Mathlib.Algebra.Category.Grp.Preadditive
+ public import Mathlib.GroupTheory.QuotientGroup.Basic
+
+@@ -244,22 +246,59 @@ The HCore names are internal.
+ -/
+ namespace HCore
+
+-def Ty (X : Cx) (i : ℤ) : Type _ :=
+-  X.cycles i ⧸ ((X.boundaries i).comap (X.cycles i).subtype)
++/- The module system hides the quotient from clients during elaboration. During
++replay all definition bodies are present. Package the quotient with its projection
++and universal property so that replay also uses the cohomology interface. -/
++private structure Presentation (X : Cx.{u}) (i : ℤ) where
++  G : AddCommGrpCat.{u}
++  proj : X.cycles i →+ G
++  surj : Function.Surjective proj
++  ker : ∀ x : X.cycles i, proj x = 0 ↔ X.Bdry x.1
++
++private opaque presentation (X : Cx.{u}) (i : ℤ) : Presentation X i := {
++  G := AddCommGrpCat.of (X.cycles i ⧸ (X.boundaries i).comap (X.cycles i).subtype)
++  proj := QuotientAddGroup.mk' _
++  surj := QuotientAddGroup.mk'_surjective _
++  ker _ := QuotientAddGroup.eq_zero_iff _ }
+
+-@[implicit_reducible] def grp (X : Cx) (i : ℤ) : AddCommGroup (Ty X i) := by
+-  unfold Ty
+-  infer_instance
++def Ty (X : Cx.{u}) (i : ℤ) : Type u := (presentation X i).G
++
++@[implicit_reducible] def grp (X : Cx) (i : ℤ) : AddCommGroup (Ty X i) :=
++  (presentation X i).G.str
+
+ attribute [local instance] grp
+
+-def map (f : X ⟶ₖ Y) (i : ℤ) : Ty X i →+ Ty Y i :=
+-  QuotientAddGroup.map _ _
+-    (((f.f i).comp (X.cycles i).subtype).codRestrict (Y.cycles i)
+-      (fun x => Cycle.map x.2 f))
+-    (fun _ hx => Bdry.map hx f)
++def proj (X : Cx) (i : ℤ) : X.cycles i →+ Ty X i := (presentation X i).proj
++
++lemma surj (X : Cx) (i : ℤ) : Function.Surjective (proj X i) :=
++  (presentation X i).surj
++
++lemma ker (x : X.cycles i) : proj X i x = 0 ↔ X.Bdry x.1 :=
++  (presentation X i).ker x
++
++opaque lift {A : Type*} [AddCommGroup A] (g : X.cycles i →+ A)
++    (hg : ∀ x : X.cycles i, X.Bdry x.1 → g x = 0) :
++    {φ : Ty X i →+ A // ∀ x, φ (proj X i x) = g x} := by
++  have h : (proj X i).ker ≤ g.ker := fun x hx => hg x ((ker x).mp hx)
++  exact ⟨(proj X i).liftOfSurjective (surj X i) ⟨g, h⟩,
++    fun x => AddMonoidHom.liftOfRightInverse_comp_apply _ _ _ _ x⟩
++
++private opaque induced (f : X ⟶ₖ Y) (i : ℤ) :
++    {φ : Ty X i →+ Ty Y i // ∀ x : X.cycles i,
++      φ (proj X i x) = proj Y i ⟨f.f i x.1, Cycle.map x.2 f⟩} :=
++  lift ((proj Y i).comp (((f.f i).comp (X.cycles i).subtype).codRestrict (Y.cycles i)
++    (fun x => Cycle.map x.2 f))) (fun _ hx => (ker _).mpr (Bdry.map hx f))
++
++def map (f : X ⟶ₖ Y) (i : ℤ) : Ty X i →+ Ty Y i := (induced f i).val
+
+-lemma compat (n : ℤ) (a : Ty X i) : map (n • Hom.id X) i a = n • a := by rfl
++lemma map_proj (f : X ⟶ₖ Y) (x : X.cycles i) :
++    map f i (proj X i x) = proj Y i ⟨f.f i x.1, Cycle.map x.2 f⟩ :=
++  (induced f i).property x
++
++lemma compat (n : ℤ) (a : Ty X i) : map (n • Hom.id X) i a = n • a := by
++  obtain ⟨x, rfl⟩ := surj X i a
++  rw [map_proj, ← map_zsmul]
++  rfl
+
+ @[expose, implicit_reducible] def reset {A : Type*} [g : AddCommGroup A]
+     (f : ℤ → A → A) (eq : ∀ n a, f n a = n • a) : AddCommGroup A :=
+@@ -291,7 +330,7 @@ end HCore
+   @AddCommGrpCat.of (HCore.Ty X i) (HCore.group X i)
+
+ def cyclesCl (X : Cx) (i : ℤ) : X.cycles i →+ X.H i :=
+-  QuotientAddGroup.mk' _
++  HCore.proj X i
+
+ /-- Class in cohomology, for cocycles. Off cocycles we put 0 by convention
+ (this default lets us rewrite the argument of `cl` without dependent rewrites). -/
+@@ -305,12 +344,12 @@ lemma cl_def {x : X.E i} (hx : X.Cycle x) : X.cl x = X.cyclesCl i ⟨x, hx⟩ :=
+   rw [cl_def x.2]
+
+ lemma cl_surj (a : X.H i) : ∃ x, X.Cycle x ∧ X.cl x = a := by
+-  obtain ⟨x, hx⟩ := QuotientAddGroup.mk'_surjective _ a
++  obtain ⟨x, hx⟩ := HCore.surj X i a
+   exact ⟨x.1, x.2, (cl_def x.2).trans hx⟩
+
+ lemma cl_eq_zero {x : X.E i} (hx : X.Cycle x) : X.cl x = 0 ↔ X.Bdry x := by
+   rw [cl_def hx]
+-  exact QuotientAddGroup.eq_zero_iff _
++  exact HCore.ker ⟨x, hx⟩
+
+ @[simp] lemma cl_zero : X.cl (0 : X.E i) = 0 :=
+   (cl_eq_zero cycle_zero).mpr bdry_zero
+@@ -353,15 +392,20 @@ def desc (X : Cx) (f : X.E i → A)
+     (add : ∀ x y, X.Cycle x → X.Cycle y → f (x + y) = f x + f y)
+     (bd : ∀ x, X.Bdry x → f x = 0) :
+     X.H i →+ A :=
+-  QuotientAddGroup.lift _
++  (HCore.lift (X := X) (i := i)
+     { toFun := fun x => f x.val
+       map_zero' := bd _ bdry_zero
+       map_add' := fun x y => add _ _ x.prop y.prop }
+-    (fun _ hx => bd _ hx)
++    (fun _ hx => bd _ hx)).val
+
+ @[simp] lemma desc_cl (f : X.E i → A) (add bd) {x : X.E i} (hx : X.Cycle x) :
+     X.desc f add bd (X.cl x) = f x := by
+-  rw [cl_def hx]; rfl
++  rw [cl_def hx]
++  exact (HCore.lift (X := X) (i := i)
++    { toFun := fun x => f x.val
++      map_zero' := bd _ bdry_zero
++      map_add' := fun x y => add _ _ x.prop y.prop }
++    (fun _ hx => bd _ hx)).property ⟨x, hx⟩
+
+ lemma H_ext {f g : X.H i →+ A} (h : ∀ x, X.Cycle x → f (X.cl x) = g (X.cl x)) :
+     f = g := by
+@@ -383,7 +427,7 @@ namespace Hom
+ @[simp] lemma H_cl (f : X ⟶ₖ Y) {x : X.E i} (hx : X.Cycle x) :
+     f.H i (X.cl x) = Y.cl (f.f i x) := by
+   rw [cl_def hx, cl_def (hx.map f)]
+-  rfl
++  exact HCore.map_proj f ⟨x, hx⟩
+
+ @[simp] lemma id_H (i : ℤ) : (id X).H i = AddMonoidHom.id _ := by
+   apply H_ext; intro x hx; simp [hx]
+diff --git a/lean/OAI/NumberTheory/Transcendence/Geo/Log/Space.lean b/lean/OAI/NumberTheory/Transcendence/Geo/Log/Space.lean
+index 9e03262b6a673fb85d3daddbab060e057a24f04b..abb0e6e358a1308e4730d46f04101d060e11ccf5 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Geo/Log/Space.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Geo/Log/Space.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Geo.Log.Diagram
+ public import OAI.NumberTheory.Transcendence.Geo.Topos.DiagramRG
+
+@@ -244,10 +246,19 @@ namespace Theory
+ variable (P : Theory)
+
+ -- Non-projection aliases.
+-@[implicit_reducible]
+-def obj (A : DiffSpace) : Cx := P.obj' A
++/- These are `abbrev`s only for the kernel, which then unfolds the alias before
++the much deeper `CxSh.Arrow.rg`.  As plain definitions their small definitional
++height makes the kernel unfold `rg` first, at great cost, whenever a theory is
++identified with Godement cochains.  Elaborator transparency is reset below. -/
++abbrev obj (A : DiffSpace) : Cx := P.obj' A
++
++abbrev map (f : A ⟶ B) : P.obj B ⟶ₖ P.obj A := P.map' f
+
+-def map (f : A ⟶ B) : P.obj B ⟶ₖ P.obj A := P.map' f
++set_option allowUnsafeReducibility true in
++attribute [implicit_reducible] obj
++
++set_option allowUnsafeReducibility true in
++attribute [semireducible] map
+
+ @[simp] lemma map_id : P.map (𝟙 A) = .id _ := P.id' _
+
+@@ -325,8 +336,11 @@ namespace TheoryMap
+
+ variable {P Q : Theory}
+
+--- Alias for performance
+-def obj (u : TheoryMap P Q) (A : DiffSpace) : P.obj A ⟶ₖ Q.obj A := u.app A
++-- Alias for performance; an `abbrev` for the kernel only, as for `Theory.map`.
++abbrev obj (u : TheoryMap P Q) (A : DiffSpace) : P.obj A ⟶ₖ Q.obj A := u.app A
++
++set_option allowUnsafeReducibility true in
++attribute [semireducible] obj
+
+ def eval (u : TheoryMap P Q) (X : J ⥤ DiffSpace) :
+     Cx.NatX (P.eval X) (Q.eval X) where
+diff --git a/lean/OAI/NumberTheory/Transcendence/Groups/Torus/Split.lean b/lean/OAI/NumberTheory/Transcendence/Groups/Torus/Split.lean
+index 120d923821d34a79ada4b58039a0a117b48dc3cc..5838ed24b650385151612a1eddc17c0063b92f90 100644
+--- a/lean/OAI/NumberTheory/Transcendence/Groups/Torus/Split.lean
++++ b/lean/OAI/NumberTheory/Transcendence/Groups/Torus/Split.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Groups.Lie.Torus
+ public import OAI.NumberTheory.Transcendence.Groups.Group.Descent
+ public import Mathlib.LinearAlgebra.FreeModule.PID
+@@ -136,7 +138,7 @@ lemma fg_characters : (characters X).FG := by
+   have he : Subgroup.closure t = characters X :=
+     le_antisymm ((Subgroup.closure_le _).mpr hs) (fun χ hχ =>
+       mem_closure_characters t (fun _ h => hs h) hχ (fun x hx => ht x hx χ hχ))
+-  exact ⟨hfin.toFinset, by rw [Finite.coe_toFinset, he]⟩
++  exact (Subgroup.fg_iff _).mpr ⟨t, he, hfin⟩
+
+ lemma finite_characters_module : Module.Finite ℤ (Additive (characters X)) := by
+   have := (Group.fg_iff_subgroup_fg _).mpr (fg_characters (X := X))
+diff --git a/lean/OAI/NumberTheory/Transcendence/MixedTate/KTheory/ConstructionMonoid.lean b/lean/OAI/NumberTheory/Transcendence/MixedTate/KTheory/ConstructionMonoid.lean
+index 3c17e2e266413863a09a52b7a6a7f3872340c5dd..43c118af6e8378ebf1fbee579ba954efe674f7bd 100644
+--- a/lean/OAI/NumberTheory/Transcendence/MixedTate/KTheory/ConstructionMonoid.lean
++++ b/lean/OAI/NumberTheory/Transcendence/MixedTate/KTheory/ConstructionMonoid.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.MixedTate.KTheory.ConstructionSwindle
+ public import OAI.NumberTheory.Transcendence.Geo.Simplicial.Components
+ import OAI.NumberTheory.Transcendence.Geo.Simplicial.Tensor
+@@ -300,7 +302,8 @@ lemma group (G : Type) [CommGroup G] : good G := by
+   intro i x
+   obtain ⟨s,y,e⟩ := chains_union_H f (fun _ => Subtype.val_injective) mono.directed_le union x
+   change (barMap (f s).toFunctor).H i y = x at e
+-  have : Group.FG (S s) := (Group.fg_iff_subgroup_fg _).mpr ⟨s, rfl⟩
++  have : Group.FG (S s) := (Group.fg_iff_subgroup_fg _).mpr
++    ((Subgroup.fg_iff _).mpr ⟨s, rfl, s.finite_toSet⟩)
+   rw [← e, ← square, fg, map_rat_smul]
+
+ /-! ## General monoid via groupification -/
+diff --git a/lean/OAI/NumberTheory/Transcendence/MumfordTate/F/Boundary.lean b/lean/OAI/NumberTheory/Transcendence/MumfordTate/F/Boundary.lean
+index a5aa65b2a3a3b95aa53d83e85b8fdc2450ba0ccb..d65609fb918653a643a867de384bcb837c17b79a 100644
+--- a/lean/OAI/NumberTheory/Transcendence/MumfordTate/F/Boundary.lean
++++ b/lean/OAI/NumberTheory/Transcendence/MumfordTate/F/Boundary.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.MumfordTate.F.LogOp
+
+ import OAI.NumberTheory.Transcendence.Shared.PadicSpread
+@@ -514,8 +516,9 @@ lemma boundary_algebraically_closed (K : Type*) [Field K] [CharZero K] [IsAlgClo
+   · intro i j h
+     exact isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr ((Subtype.val_injective.comp e.injective).ne h))
+
+-lemma of_cofinite_primes {P : ∀ p : ℕ, [Fact p.Prime] → Prop}
+-    (h : ∀ᶠ p : Nat.Primes in cofinite, @P p ⟨p.prop⟩) :
++-- Use the same primality witness here as in eventually_boundary.
++private lemma of_cofinite_primes {P : ∀ p : ℕ, [Fact p.Prime] → Prop}
++    (h : ∀ᶠ p : Nat.Primes in cofinite, @P p (zhatFact p)) :
+     ∀ᶠ p : ℕ in atTop, ∀ [Fact p.Prime], P p := by
+   rw [← Nat.cofinite_eq_atTop]
+   apply ((mem_cofinite.mp h).image Subtype.val).subset
+diff --git a/lean/OAI/NumberTheory/Transcendence/MumfordTate/G/Concrete.lean b/lean/OAI/NumberTheory/Transcendence/MumfordTate/G/Concrete.lean
+index 46141eb1d88af7e09e2cc6db1e7f2381820f703b..4128e302065117dffed85e9f0381fc64930df166 100644
+--- a/lean/OAI/NumberTheory/Transcendence/MumfordTate/G/Concrete.lean
++++ b/lean/OAI/NumberTheory/Transcendence/MumfordTate/G/Concrete.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.MumfordTate.G.ConcreteDefs
+ import OAI.NumberTheory.Transcendence.Groups.VecDescent
+ import OAI.NumberTheory.Transcendence.Groups.Hodge.Action
+@@ -58,9 +60,8 @@ public lemma FilteredPeriod.col_iff {K : IntermediateField ℚ ℂ} [NumberField
+     ← RingHom.map_dotProduct, sub_add_cancel, BD.alg_fil] at hs
+   rw [← ew, ← RingHom.map_dotProduct, hs.resolve_left (by omega), map_zero]
+
+-public lemma IsDeRham.filtrationLemma (hx : X.IsDeRham) : X.FiltrationLemma := by
++private lemma filtrationAt (hx : X.IsDeRham) (p : Nat.Primes) : X.FiltrationLemma := by
+   intro v hv hd he
+-  let p : Nat.Primes := ⟨2, Nat.prime_two⟩
+   obtain ⟨ι⟩ := (inferInstance : Nonempty (qbar →+* Qpbar p))
+   let := (pEmbedAlg p ι).toAlgebra
+   obtain ⟨x, hx'⟩ := isRationalPoint_vec_iff.mp (hd.of_rat (Qpbar p))
+@@ -79,6 +80,9 @@ public lemma IsDeRham.filtrationLemma (hx : X.IsDeRham) : X.FiltrationLemma := b
+   rw [e]
+   exact (BD.alg_fil (w a) 0).mpr (.inl le_rfl)
+
++public lemma IsDeRham.filtrationLemma (hx : X.IsDeRham) : X.FiltrationLemma :=
++  filtrationAt hx ⟨2, Nat.prime_two⟩
++
+ lemma character_aux {G : Type} [Group G] [TopologicalSpace G]
+     {F : Type} [NontriviallyNormedField F]
+     (ρ : G →ₜ* GL n F) (v : n → F) (hv : v ≠ 0)
+diff --git a/lean/OAI/NumberTheory/Transcendence/MumfordTate/M/MarkMarkerSpread.lean b/lean/OAI/NumberTheory/Transcendence/MumfordTate/M/MarkMarkerSpread.lean
+index 57246ca37d8f9f4eddc999bbe6046dbf2538e4aa..74a77ab491c30953c9b4a982597fb0b0fd0c875a 100644
+--- a/lean/OAI/NumberTheory/Transcendence/MumfordTate/M/MarkMarkerSpread.lean
++++ b/lean/OAI/NumberTheory/Transcendence/MumfordTate/M/MarkMarkerSpread.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ import Mathlib.RingTheory.Flat.TorsionFree
+ public import OAI.NumberTheory.Transcendence.MumfordTate.M.MarkChart
+ public import OAI.NumberTheory.Transcendence.Geo.Ncf.GM
+@@ -94,6 +96,23 @@ private lemma agrees {p : Nat.Primes} {g : R →+* ℤ_[p.val]}
+   exact (NcfLine.Cart.chartPull_factor b c _ ub b.aff w.aff c.aff W i x).trans
+     (NcfLine.Cart.chartPull_factor a c _ ua a.aff v.aff c.aff W i x).symm
+
++/-- `spread_chart` and `agrees` together, for an arbitrary cell `W`: at the cell of a
++stage, comparing the two integer multiples makes the kernel unfold the cohomology. -/
++private lemma spread_agrees (N : ℤ) (hN : N ≠ 0) [IsLocalization.Away N R]
++    (a : C'.Cart f C) [Finite I] (e : Module.Basis I ℚ[X] (C'.chartH C'.aff W i)) :
++    ∀ᶠ p : Nat.Primes in cofinite, ∀ (g : R →+* ℤ_[p.val])
++      (D : NcfLine J ι ℤ_[p.val]) (b : D.Cart g C),
++      D.UniformChart D.aff W ∧
++        ∃ e' : Module.Basis I ℤ_[p.val][X] (D.chartH D.aff W i),
++        ∀ {u : R →+* ℚ_[p.val]} {E : NcfLine J ι ℚ_[p.val]} (c : E.Cart u C)
++          (ua : (algebraMap ℚ ℚ_[p.val]).comp f = u)
++          (ub : (algebraMap ℤ_[p.val] ℚ_[p.val]).comp g = u) (j : I),
++          (c.factor b _ ub).chartPull (c.factor b _ ub).aff W i (e' j) =
++            (c.factor a _ ua).chartPull (c.factor a _ ua).aff W i (e j) := by
++  filter_upwards [spread_chart N hN a a.aff e] with p h g D b
++  obtain ⟨u, e', he⟩ := h g D b D.aff b.aff
++  exact ⟨u, e', fun c ua ub j => agrees a b c ua ub (he j)⟩
++
+ variable [CenterExcision]
+
+ omit [CohFacts] in
+@@ -124,19 +143,19 @@ theorem assemblyStep [NcfFacts] [CohFacts] [CenterExcision] [BeaconSpread] :
+   intro S I _ e
+   obtain ⟨N, hN, R, _, _, f, C, b₀, a, ha⟩ := BeaconSpread.spread S.C S.beacon
+   obtain ⟨n, ⟨k⟩⟩ := (uniform S.C S.C.inv S.markCell).exists_fin_basis S.r
+-  filter_upwards [spread_chart N hN a a.aff e, spread_chart N hN a a.inv k,
++  filter_upwards [spread_agrees N hN a e, spread_chart N hN a a.inv k,
+     eventually_isUnit hN] with p h₁ h₂ hp
+   let g : R →+* ℤ_[p.val] := IsLocalization.Away.lift N (show IsUnit ((Int.castRingHom _) N) from hp)
+   let D := C.baseChange g
+   let b := C.cart g
+-  obtain ⟨ua,e',he⟩ := h₁ g D b D.aff b.aff
++  obtain ⟨ua,e',he⟩ := h₁ g D b
+   obtain ⟨ui,_⟩ := h₂ g D b D.inv b.inv
+   let u := (algebraMap ℚ ℚ_[p.val]).comp f
+   let c := C.cart u
+   have ub : (algebraMap ℤ_[p.val] ℚ_[p.val]).comp g = u :=
+     IsLocalization.ringHom_ext (.powers N) (Subsingleton.elim _ _)
+   refine exists_modelℓ e p (b.beacon b₀) ua ui e'
+-    (c.factor a _ rfl) (c.factor b _ ub) ?_ (fun j => agrees a b c rfl ub (he j))
++    (c.factor a _ rfl) (c.factor b _ ub) ?_ (he c rfl ub)
+   rw [← ha, NcfLine.Cart.beacon_factor, NcfLine.Cart.beacon_factor]
+
+ end MarkerSpread
+diff --git a/lean/OAI/NumberTheory/Transcendence/MumfordTate/Realization/Basic.lean b/lean/OAI/NumberTheory/Transcendence/MumfordTate/Realization/Basic.lean
+index bd0466316f2f728288ad6fc2a4383129805670db..8dda12657dcb231190afa70b971589f1e58ca6f3 100644
+--- a/lean/OAI/NumberTheory/Transcendence/MumfordTate/Realization/Basic.lean
++++ b/lean/OAI/NumberTheory/Transcendence/MumfordTate/Realization/Basic.lean
+@@ -1,7 +1,10 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.Groups.RSys.Defs
+ public import OAI.NumberTheory.Transcendence.Arith.Galois
++public import OAI.NumberTheory.Transcendence.Arith.Local.Defs
+ public import OAI.NumberTheory.Transcendence.Arith.Local.StdEmb
+ public import Mathlib.NumberTheory.Padics.Complex
+ public import Mathlib.Topology.Algebra.Group.Units
+@@ -18,7 +21,9 @@ open Groups Arith.Local
+
+ namespace MumfordTate
+
+-scoped instance riFact (p : Nat.Primes) : Fact (Nat.Prime p) := ⟨p.2⟩
++-- Reuse the same primality witness in both scopes. Comparing two copies
++-- forces the kernel to unfold large p-adic constructions during replay.
++attribute [scoped instance] Arith.Local.instFactPrimeValNat_oAI
+
+ /-- Slots for the additional operators. -/
+ inductive RI (K : IntermediateField ℚ ℂ)
+diff --git a/lean/OAI/NumberTheory/Transcendence/MumfordTate/Refine/Sign.lean b/lean/OAI/NumberTheory/Transcendence/MumfordTate/Refine/Sign.lean
+index c692a568cbceb4164748c92d76a42fc03c4c8ce7..ea1f6042b901451a46fb23c4bdc58daad5442700 100644
+--- a/lean/OAI/NumberTheory/Transcendence/MumfordTate/Refine/Sign.lean
++++ b/lean/OAI/NumberTheory/Transcendence/MumfordTate/Refine/Sign.lean
+@@ -1,5 +1,7 @@
+ module
+
++-- Modified for the Lean 4.35.0-rc2 port of degree-three-ramakrishnan. See PORTING.md.
++
+ public import OAI.NumberTheory.Transcendence.MumfordTate.Refine.Cube
+ public import Mathlib.Algebra.BigOperators.Ring.Finset
+ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+@@ -115,7 +117,9 @@ variable {i : ι}
+
+ theorem erase_lower (a : Cube (Rest i)) (j : Rest i) :
+     erase ((lower i).obj a) j.1 = (lower i).obj (erase a j) :=
+-  congrArg op (Finset.map_erase (Function.Embedding.subtype _) _ j).symm
++  congrArg op <| by
++    convert (Finset.map_erase (Function.Embedding.subtype (· ≠ i)) a.unop j).symm <;>
++      first | rfl | (ext x; simp [erase])
+
+ theorem sign_lower (a : Cube (Rest i)) (j : Rest i) :
+     sign ((lower i).obj a) j.1 = sign a j := by
+@@ -157,7 +161,7 @@ theorem δ_lower (a b : Cube (Rest i)) :
+   unfold δ
+   rw [sum_lower]
+   simp_rw [erase_lower, (lower_injective i).eq_iff, sign_lower]
+-  congr 1
++  congr!
+
+ theorem δ_lower_upper (a b : Cube (Rest i)) :
+     δ ((lower i).obj a) ((upper i).obj b) = 0 :=

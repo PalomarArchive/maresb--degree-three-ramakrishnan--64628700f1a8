@@ -1,0 +1,202 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Ramakrishnan's conjecture in degree three, for the Bloch group"
+  description: >-
+    For an algebraic extension K of the rational numbers, fix any one embedding s into the
+    complex numbers. The proof constructs a Q-linear regulator from the rational
+    Bloch group of K to C/Q using the Rogers dilogarithm. It proves injectivity at s and
+    transcendence over Q of every representative of the regulator of a nonzero class.
+    A rational linear combination of representatives is algebraic exactly when the same
+    combination of classes vanishes, and in that case the value is rational. The proof
+    establishes the number field case of volume detection used here. If all conjugate
+    Bloch–Wigner volumes vanish, the class is zero. At s the volume equals -4 pi^2 times
+    the imaginary part of any representative. This is the Bloch group formulation of
+    Ramakrishnan's injectivity conjecture in degree three. The comparison with K_3 and
+    Beilinson's Chern class lies outside the formalization. The argument uses OpenAI's
+    library on periods and K-theory. Goel announced injectivity over the algebraic
+    numbers in December 2026. No priority is claimed for the mathematical result.
+  authors:
+    - "Ben Mares"
+  responsible_maintainers:
+    - "Ben Mares"
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.NT", "math.KT"]
+  msc2020: ["11G55", "11J81", "19F27", "33B30", "11R70"]
+
+sources:
+  - title: "Catalan's constant and its cousins are transcendental"
+    authors: ["Dave Goel"]
+    type: "paper"
+    id: "https://hexagonmath.org/2612.01631v1"
+    location: "Theorem 1.2(3)"
+    relationship: "independently-proves"
+    note: >-
+      Announces injectivity of the regulator on the rational Bloch group of the algebraic numbers.
+      The Lean proof does not follow this paper and does not assume its motivic hypotheses.
+  - title: "Chern-Simons invariants of hyperbolic 3-manifolds are rational or transcendental"
+    authors: ["Shawn Krisman"]
+    type: "paper"
+    id: "https://hexagonmath.org/2612.01585v1"
+    location: "Theorem B and Appendix B"
+    relationship: "background"
+    note: >-
+      Krisman's treatment of the Rogers dilogarithm suggested the two-dimensional period quotient
+      that excludes algebraic irrational values. The Lean proof does not assume the motivic
+      hypotheses of this paper.
+  - title: "Cohomologie de SL_n et valeurs de fonctions zeta aux points entiers"
+    authors: ["Armand Borel"]
+    type: "paper"
+    location: "Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) 4 (1977), 613-636"
+    relationship: "adapts"
+    note: >-
+      Only the degree-three volume detection consequence for the Bloch group is proved.
+      The proof combines OpenAI's rank bound, a map from the homology of general linear
+      groups to the Bloch group, and a spanning argument for the volume vectors.
+  - title: "Regulators, algebraic cycles, and values of L-functions"
+    authors: ["Dinakar Ramakrishnan"]
+    type: "paper"
+    id: "https://doi.org/10.1090/conm/083/991982"
+    location: "Conjecture 7.1.2"
+    relationship: "background"
+    note: >-
+      States the conjecture, for the algebraic closure of Q and every degree. This repository proves
+      the degree-three case with the Bloch group and its dilogarithm regulator in place of K_3 and
+      Beilinson's Chern class.
+  - title: "Bloch invariants of hyperbolic 3-manifolds"
+    authors: ["Walter D. Neumann", "Jun Yang"]
+    type: "paper"
+    id: "https://arxiv.org/abs/math/9712224v1"
+    relationship: "background"
+    note: "Source of the definition of the regulator by a wedge of logarithms and the Rogers dilogarithm."
+  - title: "The complex volume of SL(n,C)-representations of 3-manifolds"
+    authors: ["Stavros Garoufalidis", "Dylan P. Thurston", "Christian K. Zickert"]
+    type: "paper"
+    location: "Duke Math. J. 164 (2015), 2099-2160"
+    relationship: "background"
+    note: "Source of the flag cross-ratios that map the homology of GL_n to the Bloch group."
+  - title: "A Lean-verified proof of Ramakrishnan's conjecture in Degree 3"
+    authors: ["Ben Mares"]
+    type: "paper"
+    id: "https://hexagonmath.org/2612.03158v1"
+    relationship: "formalizes"
+    note: >-
+      The paper outlines the Lean 4.34.1 proof on the main branch. Theorem 1,
+      Corollary 2, Lemma 3 and equation (2) are the four results compared here.
+
+related_formalizations:
+  - id: "https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean"
+    relationship: "builds-on"
+    note: >-
+      OpenAI's library "Arithmetic tensor geometry, periods and transcendence". The comparison of
+      path periods, the rank bound in K-theory and the interpolation theorem come from it. The
+      modules used are copied to OAI/ and ported from Lean 4.34.1 to Lean 4.35.0-rc2. PORTING.md
+      lists the changes.
+  - id: "https://github.com/maresb/degree-three-ramakrishnan/tree/0aa9699cf794b2b5ecb3573c9a27b971af00ac7c"
+    relationship: "adapts"
+    note: "Port of the Lean 4.34.1 proof described in the accompanying paper. The four results are unchanged."
+  - id: "PALOMAR-2026-12-16-000059"
+    relationship: "independent"
+    note: >-
+      Version 1 records Goel's conditional theorems from Non-periods. They concern
+      different statements. This proof imports no code from that entry.
+
+status:
+  scope: >-
+    Complete for the four theorems in Solution.lean. The four deliberate placeholders
+    in Challenge.lean are excluded from the proof counts. Injectivity and transcendence
+    concern algebraic extensions of Q. Volume detection concerns number fields. The
+    volume identity holds for any embedded field given the specified regulator data.
+    Comparisons with K_3 and Beilinson's Chern class, the other degrees of the conjecture,
+    injectivity for arbitrary subfields of C and applications to Chern–Simons invariants
+    of 3-manifolds lie outside the formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "Ramakrishnan.regulator_injective_transcendental"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "Ramakrishnan.algebraic_combination_iff"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "Ramakrishnan.borel_volume_detection"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "Ramakrishnan.volume_eq"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    Ramakrishnan's conjecture concerns Beilinson's regulator on K-theory. Here the objects
+    are the rational Bloch group and its dilogarithm regulator. Section 1 of the accompanying
+    paper explains the identification with rational K_3 for these fields and the comparison
+    of imaginary parts up to a nonzero rational factor after rescaling by (2 pi i)^2.
+    Dupont, Hain and Zucker conjecture agreement of the full classes.
+    The main theorem covers all algebraic extensions of Q. Borel's theorem is proved only
+    in the form stated in borel_volume_detection. Its input is a cycle. Every class
+    has a cycle representative. The volume theorem takes RegulatorData as an argument,
+    and canonicalRegulatorData constructs it for any embedded field.
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6.3 Astra"]
+      framework: "OpenAI Codex"
+    - method: "agent"
+      models: ["Gemini 4 Carbon"]
+      framework: "Google Antigravity"
+    - method: "agent"
+      models: ["Claude Fable 5.2"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Prepared the repository, the port of the proof and of OpenAI's files to Lean 4.35.0-rc2,
+        and the files for the registry.
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Profiled kernel replay, revised the cohomology implementation and other upstream
+        proofs, checked the mathematical scope, and prepared and tested the local port.
+  notes: >-
+    Ben Mares directed the research. Generative AI systems adapted the argument and wrote the Lean
+    code in DegreeThree/. The files in OAI/ come from OpenAI, whose own metadata records that they
+    were produced by an agent.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    AI systems compared the definitions and statements with the sources and the
+    accompanying paper. No person has read the Lean proofs line by line. Lean checks
+    the proofs in its kernel.
+
+alignment:
+  statements:
+    - source: "Mares, Theorem 1"
+      lean: "Ramakrishnan.regulator_injective_transcendental"
+      status: "proved"
+    - source: "Mares, Corollary 2"
+      lean: "Ramakrishnan.algebraic_combination_iff"
+      status: "proved"
+    - source: "Mares, Lemma 3 (Borel)"
+      lean: "Ramakrishnan.borel_volume_detection"
+      status: "proved"
+    - source: "Mares, equation (2)"
+      lean: "Ramakrishnan.volume_eq"
+      status: "proved"
+
+acknowledgements: >-
+  Masaki Taniguchi drew attention to Krisman's preprint, and Shawn Krisman corresponded openly about
+  the work behind it. The proof depends on OpenAI's library and on Mathlib.

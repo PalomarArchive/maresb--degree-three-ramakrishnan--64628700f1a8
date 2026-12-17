@@ -1,105 +1,108 @@
-# Lean formalization of Ramakrishnan's conjecture in degree three
+# Ramakrishnan's conjecture in degree three, for the Bloch group
 
-**Paper.** [A Lean-verified proof of Ramakrishnan's conjecture in degree 3](https://hexagonmath.org/2612.03158) is a short paper that explains the proof.
+The [accompanying paper](https://hexagonmath.org/2612.03158) outlines the proof. [PROOF.md](PROOF.md) links the mathematical steps to the Lean declarations.
 
-For every algebraic extension $K/\mathbb Q$ and every embedding $s\colon K\hookrightarrow\mathbb C$, this repository proves in Lean 4.34.1 that the normalized regulator $`\mathcal R_s\colon \mathcal B(K)_{\mathbb Q}\to \mathbb C/\mathbb Q`$ is injective and that every representative of $\mathcal R_s(\beta)$ is transcendental when $\beta\ne 0$. For $`\beta_1,\ldots,\beta_r\in\mathcal B(K)_{\mathbb Q}`$ with representatives $q_j$ and rational $c_j$, the sum $\sum_j c_j q_j$ is algebraic if and only if $\sum_j c_j\beta_j = 0$, if and only if $\sum_j c_j q_j$ is rational.
+This branch is the version for Lean 4.35.0-rc2, prepared for the [Palomar registry](https://palomar-registry.org). The [Lean 4.34.1 version](https://github.com/maresb/degree-three-ramakrishnan/tree/0aa9699cf794b2b5ecb3573c9a27b971af00ac7c) described in the paper proves the same four results.
 
-The proof includes Borel's theorem in the form needed here: a class of the rational Bloch group of a number field is zero if its Bloch–Wigner volume vanishes at every embedding. No hypothesis is left open. The main results use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+Let $K$ be an algebraic extension of $\mathbb Q$ and $s\colon K\hookrightarrow\mathbb C$ an embedding. The Rogers dilogarithm gives a regulator $`\mathcal R_s\colon \mathcal B(K)_{\mathbb Q}\to \mathbb C/\mathbb Q`$ on the rational Bloch group of $K$. [Challenge.lean](Challenge.lean) defines these objects from Mathlib and states four theorems. [Solution.lean](Solution.lean) proves them.
 
-Ramakrishnan's [Conjecture 7.1.2](https://doi.org/10.1090/conm/083/991982) concerns the algebraic closure of $\mathbb Q$. The theorem is the Bloch group form of its degree-three case, with the rational Bloch group and its regulator in place of $K_3$ and Beilinson's Chern class. The repository does not treat that identification or the relation to Chern–Simons invariants of 3-manifolds. Up to nonzero rational factors, $(2\pi i)^2\mathcal R_s$ has the same imaginary part as the Chern class. Dupont, Hain and Zucker [conjecture](https://arxiv.org/pdf/alg-geom/9202023v2#page=4) that the full classes agree. Neumann and Yang [state the conjecture](https://arxiv.org/pdf/math/9712225v1#page=10) for every subfield of $\mathbb C$. That form is stronger and is not proved here.
+## The theorems
+
+- **`regulator_injective_transcendental`.** The regulator and volume maps exist and are uniquely determined by the formulas on cycles. The regulator at $s$ is injective. If $\beta\ne 0$, every complex number $q$ with $q+\mathbb Q=\mathcal R_s(\beta)$ is transcendental.
+- **`algebraic_combination_iff`.** Let $q_1,\ldots,q_r$ represent $\mathcal R_s(\beta_1),\ldots,\mathcal R_s(\beta_r)$ and let $c_1,\ldots,c_r$ be rational. Then $\sum_j c_jq_j$ is algebraic if and only if $\sum_j c_j\beta_j=0$, if and only if $\sum_j c_jq_j$ is rational. If the $\beta_j$ are linearly independent over $\mathbb Q$, so are $1,q_1,\ldots,q_r$.
+- **`borel_volume_detection`.** For a number field, if a cycle has zero Bloch–Wigner volume at every complex embedding, then its class in the rational Bloch group is zero. This is the part of Borel's theorem that the proof needs.
+- **`volume_eq`.** For any field embedded in $\mathbb C$, given the maps specified by `RegulatorData`, the volume at $s$ of a class $\beta$ with regulator representative $q$ is $D_s(\beta)=-4\pi^2\operatorname{Im}q$. The proof [constructs the maps](PROOF.md#construction-of-the-regulator) in this generality.
+
+The first two results apply to algebraic extensions of $\mathbb Q$, including infinite extensions. The second includes the empty family, when both sums are zero. The proofs use only `propext`, `Classical.choice` and `Quot.sound`. The four `sorry` placeholders in `Challenge.lean` mark the statements for comparison. There are none in the proof development.
+
+## Scope
+
+Ramakrishnan's [Conjecture 7.1.2](https://doi.org/10.1090/conm/083/991982) says that Beilinson's regulator is injective on the rational odd $K$-theory of the algebraic closure of $\mathbb Q$, in every degree. The first theorem is the degree-three case with the rational Bloch group in place of $K_3$ and the dilogarithm regulator in place of the Chern class.
+
+The following are not formalized here.
+
+- The isomorphism of $`\mathcal B(K)_{\mathbb Q}`$ with $`K_3(K)_{\mathbb Q}`$.
+- The comparison of $\mathcal R_s$ with the Chern class. Up to nonzero rational factors, $(2\pi i)^2\mathcal R_s$ has the same imaginary part. Dupont, Hain and Zucker [conjecture](https://arxiv.org/pdf/alg-geom/9202023v2#page=4) that the full classes agree.
+- Injectivity for transcendental extensions of $\mathbb Q$ inside $\mathbb C$. Neumann and Yang [state the conjecture](https://arxiv.org/pdf/math/9712225v1#page=10) for every subfield, which is stronger.
+- Chern–Simons invariants of 3-manifolds.
+
+## Sources
+
+[Goel](https://hexagonmath.org/2612.01631v1) announced injectivity over the algebraic numbers in Theorem 1.2(3), and no priority is claimed for the mathematical result. Whether the Lean formalization is the first is unknown. [Krisman's work](https://hexagonmath.org/2612.01585v1) on the Rogers dilogarithm suggested the two-dimensional quotient in step 3 below. The proof derives the required comparison statements from the Lean library below, without the motivic hypotheses of either preprint. The regulator uses the wedge formula of [Neumann and Yang](https://arxiv.org/abs/math/9712224v1). The map from the homology of $\mathrm{GL}_n$ to the Bloch group uses the flag cross-ratios of Garoufalidis, Thurston and Zickert (Duke Math. J. 164, 2015).
+
+The comparison of path periods, the rank bound in $K$-theory and the interpolation theorem come from OpenAI's Lean library in [openai/math](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean). The files that the proof uses are copied to [OAI](OAI). [PORTING.md](PORTING.md) lists every change to them.
 
 ## How the proof works
 
+The five-term identities make the wedge formula and the Bloch–Wigner volume independent of the cycle representative. A decomposition of the logarithms gives a representative $q$ of the regulator. The wedge equation determines $q$ modulo $\mathbb Q$, and its imaginary part gives the volume identity.
+
 Fix a nonzero class $\beta$ over $K$.
 
-1. **Some conjugate volume is nonzero.** The class comes from a number field $F$. By Borel's theorem, a class over $F$ is zero if its Bloch–Wigner volume vanishes at every embedding. To prove this, flag cross-ratios map a model of $`K_3(F)_{\mathbb Q}`$, built from the homology of general linear groups, onto the rational Bloch group. Over $E=F(i)$ the dimension of the model is at most the number $r$ of complex places, while the volume vectors span $\mathbb C^r$. The volume map on the model is therefore injective over $E$, and the model of $F$ embeds in that of $E$.
-2. **A rational value would make every conjugate volume vanish.** The regulator at $s$ is built from periods of paths on the line without $0$ and $1$. If it is rational, a certain subspace for these periods is defined over $\mathbb Q$. OpenAI's comparison theorem carries a rational subspace to every conjugate embedding. There it is stable under complex conjugation, so it contains a real vector, and this makes the volume zero. This contradicts step 1.
-3. **An algebraic irrational value is impossible.** A two-dimensional quotient of the same periods involves only $(2\pi i)^2$ and the regulator. If the value were algebraic and irrational, a field automorphism moving it would contradict the comparison theorem.
+1. **Find a conjugate with nonzero volume.** The cycle and its wedge relation descend to a number field $F$. Flag cross-ratios give a natural surjection from a homological model of $`K_3(F)_{\mathbb Q}`$ to the rational Bloch group. Over $E=F(i)$ the model has rational dimension at most the number $r$ of complex places of $E$. Arithmetic interpolation shows that the volume vectors span $\mathbb C^r$ over $\mathbb C$. The composite from the model to the volume vectors is therefore injective over $E$. A lift over $F$ with all volumes zero maps to zero over $E$, hence is zero by injectivity of the extension map on the model.
+2. **Exclude a rational representative.** If the regulator at $s$ were zero in $\mathbb C/\mathbb Q$, a Betti subspace built from path periods would be defined over $\mathbb Q$. OpenAI's comparison theorem transports it to the detecting embedding, where the subspace is stable under complex conjugation. Averaging a vector with constant coordinate $1$ with its conjugate gives a real vector with that same coordinate. The period identity then makes the regulator representative at the detecting embedding real, contradicting the nonzero volume.
+3. **Exclude an algebraic irrational representative.** Write $T=(2\pi i)^2$. A two-dimensional quotient has period matrix with rows $(T,Tq)$ and $(0,1)$. If $q$ were algebraic, the comparison theorem would force the relation $X_{12}=qX_{11}$ to hold throughout the comparison orbit. An automorphism moving $q$ would give an element of this orbit violating the relation. Thus algebraicity would imply rationality, already excluded in step 2.
 
-The path comparison, the bound on the $K$-theory model and the interpolation theorem behind the span come from [openai/math](https://github.com/openai/math). Steps 2 and 3 draw on [Krisman's work](https://hexagonmath.org/2612.01585v1) on the Rogers dilogarithm. [Goel](https://hexagonmath.org/2612.01631v1) announced injectivity over $\overline{\mathbb Q}$, and no priority is claimed for the mathematical result.
+Injectivity follows by applying this to the kernel. For the assertion about linear combinations, use linearity and the fact that the representatives of zero are precisely the rational numbers.
 
-## Read the proof
+## Files
 
-- [ShortStatements.lean](ShortStatements.lean) states and proves the three main results and the volume identity.
-- [RamakrishnanStatement.lean](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanStatement.lean) has the definitions and [RamakrishnanUnconditionalStatement.lean](RamakrishnanUnconditionalStatement.lean) the full theorem statement. Both depend only on Mathlib.
-- [PROOF.md](PROOF.md) links the steps of the proof to their Lean declarations.
+| Path | Content |
+| --- | --- |
+| [Challenge.lean](Challenge.lean) | Definitions and the four statements. Imports only Mathlib. |
+| [Solution.lean](Solution.lean) | The same statements with proofs. |
+| [DegreeThree](DegreeThree) | The proof. |
+| [OAI](OAI) | The part of OpenAI's library that the proof uses. |
+| [comparator.json](comparator.json) | The theorems and axioms for the comparison of the two files. |
+| [formalization.yaml](formalization.yaml) | Sources, authorship and scope. |
 
-## Build with Lake
+## Build and check
 
 Install [elan](https://github.com/leanprover/elan), which reads the Lean version from `lean-toolchain`. From the root of the repository, run
 
 ```sh
-sha256sum --check SHA256SUMS
-scripts/fetch_openai_math.sh
 lake exe cache get
-LEAN_NUM_THREADS=1 lake build
+lake build Challenge Solution
+lake comparator --config comparator.json
 ```
 
-The script downloads two folders of [openai/math](https://github.com/openai/math) at commit `d8a83e95f2784780115951f4e26343f0de305676` into `openai-math/` and applies a [patch to four files](patches/openai-math-memory.patch) that reduces memory use. The patch removes unused declarations from `PPOmegaAction`, generalizes a proof in `PPProjective` and uses the result in `RelayEval` and `Reflect`. Lean checks the patched files like all others, and the public statements import only Mathlib, so the patch cannot change what is proved.
+The first command downloads compiled Mathlib files. The second builds the statement and proof. The third checks in a sandbox that `Solution.lean` proves the statements of `Challenge.lean` with the permitted axioms. On Linux it needs [bubblewrap](https://github.com/containers/bubblewrap) and permission to create the required namespaces.
 
-The third command downloads compiled Mathlib files. The last one compiles the upstream modules that the proof uses and all library modules of this repository, then prints the axioms of the main results. It needs a lot of memory. One upstream module alone used about 56 GB. On 16 December 2026 a build with `LEAN_NUM_THREADS=8` reached a 100 GB memory limit, and three modules were killed. Running it again with one thread compiled the rest, since finished modules are kept. The two runs took 23 and 22 minutes. The modules for Borel's theorem took two more minutes.
+### Local verification
 
-To check only that the public statements compile, skip the script and run `lake build RamakrishnanStatement RamakrishnanUnconditionalStatement`. This needs only Mathlib.
+The test used a fresh project clone with 16 CPUs and `LEAN_NUM_THREADS=16`. The nine
+dependency revisions came from local Git objects. Mathlib's cache unpacked 8,723
+files from a local cache. The build started without project build artifacts.
 
-## Check the result
+| Phase | Wall time | Peak memory |
+| --- | ---: | ---: |
+| Mathlib cache | 64 s | 0.80 GiB |
+| Build Challenge and Solution | 1,407 s | 11.97 GiB |
+| Compile and export the separate Challenge | 10 s | 2.43 GiB |
+| Export Solution | 127 s | 9.78 GiB |
+| Comparator, including Lean kernel replay | 2,511 s | 11.57 GiB |
+| con-ron, verified mode with two workers | 185 s | 2.95 GiB |
 
-After the build, run
+The comparator matched all four theorems. Within that run, `leanchecker --from-export`
+took about 2,419 seconds and reached 8.19 GiB of resident memory.
+The [pinned con-ron checker](https://github.com/PalomarRegistry/PalomarSubmission/blob/371b10270cd842146ac1d535cfa756092da526ff/checker-revisions.json) accepted 243,357 declarations.
+A separate advisory NanoDa run reached the local 19.2 GiB memory cap and gave no verdict.
 
-```sh
-scripts/check.sh
-```
+The memory column estimates the peak sum of proportional set sizes across the processes
+in each phase, sampled every 0.6–0.8 seconds. The checker runs overlapped locally.
+The [Palomar verifier](https://github.com/PalomarRegistry/PalomarSubmission/tree/371b10270cd842146ac1d535cfa756092da526ff#readme) runs them in sequence.
+These figures depend on the machine, load and cache. The test used a shared host without
+a dedicated 32 GiB memory limit.
 
-The [script](scripts/check.sh) stops with a nonzero status at the first failure. [CheckOriginal.lean](CheckOriginal.lean) writes out the main results from the public definitions and checks the compiled proofs against them. [ReplayShort.lean](ReplayShort.lean) follows every declaration used by these results and rejects any other axiom. `leanchecker` then checks the 37 modules of the proof again with Lean's kernel. It trusts the compiled Mathlib and OpenAI modules. [verification.txt](verification.txt) records the output of these commands.
+This container denied bubblewrap permission to mount `/proc`. The local test compiled
+the Challenge separately against Lean and the pinned Mathlib dependencies and ran
+Comparator with `--inadvisably-no-sandbox` on precomputed exports. Both exports
+matched the clean build byte for byte. The [full sandboxed preflight](https://submit.palomar-registry.org/llms.txt)
+remains a separate check before submission.
 
-## Build with the Python scripts
+## Production and review
 
-The Python scripts build the same proof with a separate copy of Lean. Only the Mathlib cache is fetched with Lake. They need Python 3.10 or later, Git, GNU tar, zstd and a filesystem supporting hard links on x86-64 Linux. Use a fresh directory for the workspace, since compiled files that already exist there are reused. The first script also requires 15 GiB of free space.
-
-Set `archive` to the absolute path of [lean-4.34.1-linux.tar.zst](https://github.com/leanprover/lean4/releases/tag/v4.34.1). Set it in a shell at the root of this repository and continue there.
-
-```sh
-sha256sum --check SHA256SUMS
-here=$PWD
-work=$(mktemp -d)
-cd "$work"
-cp "$archive" lean.tar.zst
-echo "47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4  lean.tar.zst" | sha256sum --check
-mkdir lean
-tar --zstd -xf lean.tar.zst -C lean --strip-components=1
-export PATH="$work/lean/bin:$PATH"
-
-git clone --filter=blob:none --no-checkout https://github.com/openai/math.git source
-git -C source sparse-checkout init --cone
-git -C source sparse-checkout set lean/OAI/NumberTheory/Transcendence
-git -C source checkout --detach d8a83e95f2784780115951f4e26343f0de305676
-git -C source checkout --ignore-skip-worktree-bits HEAD -- lean/OAI/NumberTheory/Approximation/Weak.lean
-python3 -B "$here/20261215-q23-integration/replay.py" --work "$work" --action inputs
-
-git clone --no-checkout https://github.com/leanprover-community/mathlib4.git mathlib
-git -C mathlib checkout --detach d13f23b723b8a846827a245b89c10fc7d3f11612
-(cd mathlib && lake exe cache get)
-python3 -B "$here/20261215-q23-integration/replay.py" --work "$work" --action build --jobs 1
-```
-
-The base script checks 4,594 original source blobs and adapts the same four modules as the patch. See the [exact transformations](20261215-q23-integration/replay.py) and [digests](20261215-q23-integration/receipt.json).
-
-In the same shell, build the proof in three steps. The first compiles the path comparison and an explicit sextic example, the second the transcendence criterion and finite descent, and the third Borel's theorem and the main results.
-
-```sh
-python3 -B "$here/20261215-q23-lean/verify.py" \
-  --work "$work" --out "$work/clean-q23-1" --jobs 1
-python3 -B "$here/20261215-ramakrishnan-degree3-lean/verify.py" \
-  --workspace "$work" --build --dest "$work/degree-three"
-python3 -B "$here/build_borel.py" --work "$work"
-python3 -B "$here/check_proofs.py" --work "$work" --audit-only
-```
-
-On 16 December 2026 the last three commands passed, starting from an existing `clean-q23-1` and empty output folders. With `--workers 8`, `build_borel.py` compiled 185 further upstream modules and 12 modules of this repository in about five minutes. It first compares the upstream files with the pinned commit. The whole sequence has not been run on an empty machine.
-
-## Earlier edition
-
-Commit [`c715452`](https://github.com/maresb/degree-three-ramakrishnan/tree/c715452431a07df5c6e983da7237860974084fee) is an earlier edition. It proves the transcendence criterion and finite descent but assumes volume detection over number fields. The three dated folders are unchanged since then, and their `verified.json` files record that build. The README of that commit describes its own verification.
+Ben Mares directed the research. GPT-6.3 Astra in OpenAI Codex, Gemini 4 Carbon in Google Antigravity and Claude in Claude Code adapted the argument and wrote the Lean application code. Claude prepared the initial port to Lean 4.35.0-rc2. GPT-6 in Codex revised the upstream proofs for kernel replay and tested the port. OpenAI records that an agent produced its library. AI systems compared the statements with the sources and the paper. No person has read the Lean proofs line by line.
 
 ## License
 
-This repository is released under the [Apache License 2.0](LICENSE). Parts of `Q23Imports.lean` and `Q23Paths.lean` are adapted from [openai/math](https://github.com/openai/math), which uses [the same license](20261215-q23-lean/LICENSE-openai-math). The header of each file names the upstream source.
+This repository is released under the [Apache License 2.0](LICENSE). The files in `OAI`, and parts of `DegreeThree/Q23Imports.lean` and `DegreeThree/Q23Paths.lean`, come from [openai/math](https://github.com/openai/math), which uses [the same license](OAI/LICENSE).

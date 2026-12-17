@@ -1,8 +1,8 @@
 name = "degree-three-ramakrishnan"
-version = "0.2.0"
+version = "0.3.0"
 description = "Lean 4 proof of the Bloch group form of Ramakrishnan's conjecture in degree 3 over algebraic extensions of Q"
 license = "Apache-2.0"
-defaultTargets = ["PublicationChecks", "RamakrishnanBorel"]
+defaultTargets = ["Challenge", "Solution"]
 
 [leanOptions]
 autoImplicit = false
@@ -10,59 +10,22 @@ autoImplicit = false
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+rev = "065356127b1dc0016f66b7283ce0ce2c4055aa55"
 
-# Public statements. These import only Mathlib.
+# The statements. This file imports only Mathlib.
 [[lean_lib]]
-name = "RamakrishnanStatement"
-srcDir = "20261215-ramakrishnan-degree3-lean/lean"
-leanOptions = { warningAsError = true }
+name = "Challenge"
 
+# The same statements with their proofs.
 [[lean_lib]]
-name = "RamakrishnanUnconditionalStatement"
-roots = ["RamakrishnanUnconditionalStatement"]
-leanOptions = { warningAsError = true }
+name = "Solution"
 
-# The general transcendence theorem over algebraic extensions of the rationals.
+# The proof.
 [[lean_lib]]
-name = "Ramakrishnan"
-srcDir = "20261215-ramakrishnan-degree3-lean/lean"
-roots = [
-  "RamakrishnanWedge", "RamakrishnanAnalytic", "RamakrishnanBlocks",
-  "RamakrishnanTranscendence", "RamakrishnanMain",
-]
-leanOptions = { warningAsError = true }
+name = "DegreeThree"
+globs = ["DegreeThree.+"]
 
-# Finite descent, and checks of the theorems against the public statements.
-[[lean_lib]]
-name = "PublicationChecks"
-roots = ["RamakrishnanDescent", "PublicationChecks"]
-leanOptions = { warningAsError = true }
-
-# Unconditional Borel volume detection and full degree-three Ramakrishnan theorem.
-[[lean_lib]]
-name = "RamakrishnanBorel"
-roots = [
-  "BorelInterface", "BorelUpstream", "BorelPinch", "BorelSpan",
-  "BorelPreBlochSymm", "BorelMotivicHedge", "BorelGTZCocycle", "BorelGL2Surj",
-  "RamakrishnanBorel", "RegulatorVolume", "ShortStatements",
-]
-leanOptions = { warningAsError = true }
-
-# The sextic example. Its path and comparison modules are also used by the general theorem.
-[[lean_lib]]
-name = "Q23"
-srcDir = "20261215-q23-lean"
-roots = [
-  "Q23Statement", "Q23Imports", "Q23Transport", "Q23Paths", "Q23Rows", "Q23Rogers",
-  "Q23Blocks", "Q23Pullback", "Q23Obstruction", "Q23Real", "Q23Field", "Q23Root",
-  "Q23Ray", "Q23Bounds", "Q23Volume", "Q23Theorem", "Q23Main",
-]
-leanOptions = { warningAsError = true }
-
-# Upstream comparison library, fetched by scripts/fetch_openai_math.sh.
-# Only the modules that the proof imports are built.
+# The part of openai/math that the proof uses, with the changes listed in PORTING.md.
 [[lean_lib]]
 name = "OAI"
-srcDir = "openai-math/lean"
-roots = ["OAI.NumberTheory.Transcendence", "OAI.NumberTheory.Approximation"]
+globs = ["OAI.+"]
