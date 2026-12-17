@@ -6,7 +6,7 @@ The proof includes Borel's theorem in the form needed here: a class of the ratio
 
 Ramakrishnan's [Conjecture 7.1.2](https://doi.org/10.1090/conm/083/991982) concerns the algebraic closure of $\mathbb Q$. The theorem is the Bloch group form of its degree-three case, with the rational Bloch group and its regulator in place of $K_3$ and Beilinson's Chern class. The repository does not treat that identification or the relation to Chern–Simons invariants of 3-manifolds. Up to nonzero rational factors, $(2\pi i)^2\mathcal R_s$ has the same imaginary part as the Chern class. Dupont, Hain and Zucker [conjecture](https://arxiv.org/pdf/alg-geom/9202023v2#page=4) that the full classes agree. Neumann and Yang [state the conjecture](https://arxiv.org/pdf/math/9712225v1#page=10) for every subfield of $\mathbb C$. That form is stronger and is not proved here.
 
-**Paper.** A short paper explains the proof. A link will be added here when it is online.
+**Paper.** [A Lean-verified proof of Ramakrishnan's conjecture in degree 3](https://hexagonmath.org/2612.03158) is a short paper that explains the proof.
 
 ## How the proof works
 
