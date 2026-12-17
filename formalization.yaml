@@ -155,6 +155,10 @@ automation:
     - method: "agent"
       models: ["GPT-6.3 Astra"]
       framework: "OpenAI Codex"
+      tool_setup: >-
+        Helped adapt the argument and write the Lean application code. Profiled kernel replay,
+        revised the cohomology implementation and other upstream proofs, checked the
+        mathematical scope, and completed and tested the port to Lean 4.35.0-rc2.
     - method: "agent"
       models: ["Gemini 4 Carbon"]
       framework: "Google Antigravity"
@@ -164,12 +168,6 @@ automation:
       tool_setup: >-
         Prepared the repository, the port of the proof and of OpenAI's files to Lean 4.35.0-rc2,
         and the files for the registry.
-    - method: "agent"
-      models: ["GPT-6"]
-      framework: "OpenAI Codex"
-      tool_setup: >-
-        Profiled kernel replay, revised the cohomology implementation and other upstream
-        proofs, checked the mathematical scope, and prepared and tested the local port.
   notes: >-
     Ben Mares directed the research. Generative AI systems adapted the argument and wrote the Lean
     code in DegreeThree/. The files in OAI/ come from OpenAI, whose own metadata records that they

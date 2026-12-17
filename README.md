@@ -114,7 +114,7 @@ Follow the [original build and check instructions](https://github.com/maresb/deg
 
 ## Production and review
 
-Ben Mares directed the research. GPT-6.3 Astra in OpenAI Codex, Gemini 4 Carbon in Google Antigravity and Claude in Claude Code adapted the argument and wrote the Lean application code. Claude prepared the initial port to Lean 4.35.0-rc2. GPT-6 in Codex revised the upstream proofs for kernel replay and tested the port. OpenAI records that an agent produced its library. AI systems compared the statements with the sources and the paper. No person has read the Lean proofs line by line.
+Ben Mares directed the research. GPT-6.3 Astra in OpenAI Codex, Gemini 4 Carbon in Google Antigravity and Claude in Claude Code adapted the argument and wrote the Lean application code. Claude prepared the initial port to Lean 4.35.0-rc2. GPT-6.3 Astra revised the upstream proofs for kernel replay and tested the port. OpenAI records that an agent produced its library. AI systems compared the statements with the sources and the paper. No person has read the Lean proofs line by line.
 
 ## License
 
