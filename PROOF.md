@@ -1,6 +1,8 @@
 # Guide to the proof
 
-This page lists the main declarations behind each step of the proof. External pages can link to its headings, which stay fixed when the Lean files change. After an edit that moves a declaration, update the line number here.
+The [Hexagon paper](https://hexagonmath.org/pdf/2612.03158v1) links directly to the headings on this page. Each section points to the current Lean proof. For the Lean 4.34.1 version described on page 3, see the [original proof guide](https://github.com/maresb/degree-three-ramakrishnan/blob/0aa9699cf794b2b5ecb3573c9a27b971af00ac7c/PROOF.md) and [build instructions](README.md#reproducing-the-paper).
+
+<!-- Keep the headings fixed for the links in Hexagon 2612.03158v1. Update source line numbers when declarations move. -->
 
 Throughout, $K$ is an algebraic extension of $\mathbb Q$, $F$ is a number field and $\mathcal B$ is the rational Bloch group.
 
@@ -8,27 +10,27 @@ Throughout, $K$ is an algebraic extension of $\mathbb Q$, $F$ is a number field 
 
 ### Definitions
 
-[`Challenge.lean`](Challenge.lean#L50) defines the dilogarithms and the rational Bloch group, and specifies the normalized regulator and the volume maps. It imports only Mathlib.
+The proof defines the [dilogarithms](DegreeThree/RamakrishnanStatement.lean#L32), the [rational Bloch group](DegreeThree/RamakrishnanStatement.lean#L112) and the [normalization of the regulator and volume maps](DegreeThree/RamakrishnanStatement.lean#L165) using only Mathlib. [`Challenge.lean`](Challenge.lean#L50) repeats these definitions for the comparator.
 
 ### Theorem statements
 
-[The four theorems](Challenge.lean#L204) appear together at the end of `Challenge.lean`. The [comparator configuration](comparator.json) selects all four.
+The [volume detection statement](DegreeThree/RamakrishnanUnconditionalStatement.lean#L26) and the [combined theorem](DegreeThree/RamakrishnanUnconditionalStatement.lean#L46) depend only on Mathlib and the definitions above. The [four statements for comparison](Challenge.lean#L204) have placeholder proofs in `Challenge.lean`. The [comparator](comparator.json) checks them against the proofs in [`Solution.lean`](Solution.lean#L20).
 
 ### Main results
 
-[`Solution.lean`](Solution.lean#L20) proves the three results below and the [volume identity](#volume-identity), using the declarations in [`DegreeThree/ShortStatements.lean`](DegreeThree/ShortStatements.lean).
+The paper's [`ShortStatements.lean`](https://github.com/maresb/degree-three-ramakrishnan/blob/0aa9699cf794b2b5ecb3573c9a27b971af00ac7c/ShortStatements.lean) is now [`DegreeThree/ShortStatements.lean`](DegreeThree/ShortStatements.lean). The four proofs use only `propext`, `Classical.choice` and `Quot.sound`. Each declaration in `Solution.lean` applies the corresponding proof directly.
 
 ### Injectivity and transcendence
 
-[`regulator_injective_transcendental`](Solution.lean#L20). At any one embedding the regulator is injective on $\mathcal B(K)$, and every complex representative of the regulator of a nonzero class is transcendental.
+**Theorem 1.** At any one embedding the regulator is injective on $\mathcal B(K)$, and every complex representative of the regulator of a nonzero class is transcendental. [`short_theorem1`](DegreeThree/ShortStatements.lean#L28) proves [`regulator_injective_transcendental`](Solution.lean#L20).
 
 ### Rational relations
 
-[`algebraic_combination_iff`](Solution.lean#L29). A rational combination of representatives is algebraic exactly when the same combination of classes vanishes, and exactly when it is rational.
+**Corollary 2.** A rational combination of representatives is algebraic exactly when the same combination of classes vanishes, and exactly when it is rational. [`short_corollary2`](DegreeThree/ShortStatements.lean#L41) proves [`algebraic_combination_iff`](Solution.lean#L29).
 
 ### Volume detection
 
-[`borel_volume_detection`](Solution.lean#L38). A class in $\mathcal B(F)$ whose Bloch–Wigner volume vanishes at every embedding is zero.
+**Lemma 3.** A class in $\mathcal B(F)$ whose Bloch–Wigner volume vanishes at every embedding is zero. [`short_lemma_borel`](DegreeThree/ShortStatements.lean#L52) proves [`borel_volume_detection`](Solution.lean#L38).
 
 ## The regulator
 
@@ -44,7 +46,7 @@ Throughout, $K$ is an algebraic extension of $\mathbb Q$, $F$ is a number field 
 
 ### Volume identity
 
-[`volume_eq`](Solution.lean#L44). Given the maps in `RegulatorData`, every representative $q$ of the regulator of $\beta$ at $s$ satisfies $D_s(\beta)=-4\pi^2\operatorname{Im}q$.
+**Equation (2).** Given the maps in `RegulatorData`, every representative $q$ of the regulator of $\beta$ at $s$ satisfies $D_s(\beta)=-4\pi^2\operatorname{Im}q$. [`short_equation2`](DegreeThree/ShortStatements.lean#L58) proves [`volume_eq`](Solution.lean#L44).
 
 ### Logarithmic correction
 
@@ -124,4 +126,6 @@ Throughout, $K$ is an algebraic extension of $\mathbb Q$, $F$ is a number field 
 
 ### OpenAI patch
 
-[PORTING.md](PORTING.md) explains the changes to the OpenAI library for Lean 4.35.0-rc2 and kernel replay. The [patch](patches/openai-math.patch) and [verification script](scripts/check-openai.py) relate the vendored sources to the pinned upstream commit.
+The [four-file patch](https://github.com/maresb/degree-three-ramakrishnan/blob/0aa9699cf794b2b5ecb3573c9a27b971af00ac7c/patches/openai-math-memory.patch) mentioned on page 3 reduced memory use in the [Lean 4.34.1 build](README.md#reproducing-the-paper).
+
+The Lean 4.35.0-rc2 port uses the same [OpenAI revision](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean) with a [new patch](patches/openai-math.patch) to 24 files. [PORTING.md](PORTING.md) explains the changes for compatibility and kernel replay. The [verification script](scripts/check-openai.py) checks the source files against that revision and patch.

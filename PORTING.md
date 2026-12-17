@@ -1,7 +1,9 @@
 # Port to Lean 4.35.0-rc2
 
 The [paper version](https://github.com/maresb/degree-three-ramakrishnan/tree/0aa9699cf794b2b5ecb3573c9a27b971af00ac7c)
-uses Lean 4.34.1. This branch pins Lean 4.35.0-rc2 and
+uses Lean 4.34.1 and [Mathlib at `d13f23b`](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612).
+See [Reproducing the paper](README.md#reproducing-the-paper) for that build.
+The port pins Lean 4.35.0-rc2 and
 [Mathlib at `065356127b1dc0016f66b7283ce0ce2c4055aa55`](https://github.com/leanprover-community/mathlib4/tree/065356127b1dc0016f66b7283ce0ce2c4055aa55).
 The nine resolved Git dependencies are in [lake-manifest.json](lake-manifest.json).
 
@@ -18,6 +20,21 @@ helper can acquire a different private name in each module and prevent a literal
 on the complex numbers elaborates along the same path in both modules. The four results
 apply the proofs in [ShortStatements.lean](DegreeThree/ShortStatements.lean).
 The [proof guide](PROOF.md) locates the mathematical steps.
+
+### Checking the four proofs
+
+The [`ShortPaper` section](DegreeThree/ShortStatements.lean#L20) of `ShortStatements.lean`
+is unchanged, including the proofs. After building `Solution` in a full clone, you can
+check the original file against the port by adjusting just its two import paths.
+
+```sh
+git show 0aa9699cf794b2b5ecb3573c9a27b971af00ac7c:ShortStatements.lean |
+  sed 's/^import /import DegreeThree./' |
+  lake env lean --stdin
+```
+
+Lean prints the axioms for Theorem 1, Corollary 2, Lemma 3 and equation (2).
+Each uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Upstream sources
 
@@ -46,7 +63,7 @@ fresh checkout of that revision, use `git apply --check /path/to/openai-math.pat
 followed by `git apply /path/to/openai-math.patch`.
 
 The earlier changes to `Deep/Absolute/PPOmegaAction.lean`,
-`Deep/Absolute/PPProjective.lean` and `Deep/Frob/RelayEval.lean` on the paper branch
+`Deep/Absolute/PPProjective.lean` and `Deep/Frob/RelayEval.lean` in the paper version
 are unnecessary here. All three are upstream copies. The use of `Piece.view_hpre` in
 `Deep/Relative/Reflect.lean` is also restored.
 

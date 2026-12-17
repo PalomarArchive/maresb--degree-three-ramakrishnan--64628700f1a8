@@ -84,7 +84,7 @@ sources:
     id: "https://hexagonmath.org/2612.03158v1"
     relationship: "formalizes"
     note: >-
-      The paper outlines the Lean 4.34.1 proof on the main branch. Theorem 1,
+      The paper outlines the Lean 4.34.1 proof preserved at commit 0aa9699. Theorem 1,
       Corollary 2, Lemma 3 and equation (2) are the four results compared here.
 
 related_formalizations:

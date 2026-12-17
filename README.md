@@ -1,8 +1,8 @@
 # Ramakrishnan's conjecture in degree three, for the Bloch group
 
-The [accompanying paper](https://hexagonmath.org/2612.03158) outlines the proof. [PROOF.md](PROOF.md) links the mathematical steps to the Lean declarations.
+The [Hexagon paper](https://hexagonmath.org/2612.03158) outlines the proof. Its links lead to the [proof guide](PROOF.md), where you can follow each step to the Lean source.
 
-This branch is the version for Lean 4.35.0-rc2, prepared for the [Palomar registry](https://palomar-registry.org). The [Lean 4.34.1 version](https://github.com/maresb/degree-three-ramakrishnan/tree/0aa9699cf794b2b5ecb3573c9a27b971af00ac7c) described in the paper proves the same four results.
+The [current build](#build-and-check) uses Lean 4.35.0-rc2 and is prepared for the [Palomar registry](https://palomar-registry.org). The [Lean 4.34.1 build described on page 3](#reproducing-the-paper) remains available. Both versions prove the [same four results](PROOF.md#main-results).
 
 Let $K$ be an algebraic extension of $\mathbb Q$ and $s\colon K\hookrightarrow\mathbb C$ an embedding. The Rogers dilogarithm gives a regulator $`\mathcal R_s\colon \mathcal B(K)_{\mathbb Q}\to \mathbb C/\mathbb Q`$ on the rational Bloch group of $K$. [Challenge.lean](Challenge.lean) defines these objects from Mathlib and states four theorems. [Solution.lean](Solution.lean) proves them.
 
@@ -98,6 +98,19 @@ the Challenge separately against Lean and the pinned Mathlib dependencies and ra
 Comparator with `--inadvisably-no-sandbox` on precomputed exports. Both exports
 matched the clean build byte for byte. The [full sandboxed preflight](https://submit.palomar-registry.org/llms.txt)
 remains a separate check before submission.
+
+## Reproducing the paper
+
+[Hexagon v1](https://hexagonmath.org/pdf/2612.03158v1#page=3) describes the Lean 4.34.1 proof in [`ShortStatements.lean`](https://github.com/maresb/degree-three-ramakrishnan/blob/0aa9699cf794b2b5ecb3573c9a27b971af00ac7c/ShortStatements.lean). Commit [`0aa9699`](https://github.com/maresb/degree-three-ramakrishnan/tree/0aa9699cf794b2b5ecb3573c9a27b971af00ac7c) preserves that file, the pinned Mathlib version, the four-file OpenAI patch and the [verification log](https://github.com/maresb/degree-three-ramakrishnan/blob/0aa9699cf794b2b5ecb3573c9a27b971af00ac7c/verification.txt).
+
+You can [check the paper's four proofs against the current build](PORTING.md#checking-the-four-proofs) by updating just two import paths. To reproduce the original build itself, run the following from a full clone. This keeps the two Lean versions in separate directories.
+
+```sh
+git worktree add --detach ../degree-three-hexagon-v1 0aa9699cf794b2b5ecb3573c9a27b971af00ac7c
+cd ../degree-three-hexagon-v1
+```
+
+Follow the [original build and check instructions](https://github.com/maresb/degree-three-ramakrishnan/blob/0aa9699cf794b2b5ecb3573c9a27b971af00ac7c/README.md#build-with-lake) there. One module in that build used about 56 GB of memory. For the current build, the [porting notes](PORTING.md) explain the changes that reduce memory use and allow full kernel replay.
 
 ## Production and review
 
