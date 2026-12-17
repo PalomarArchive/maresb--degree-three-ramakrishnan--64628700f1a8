@@ -34,7 +34,7 @@ Throughout, $K$ is an algebraic extension of $\mathbb Q$, $F$ is a number field 
 
 ### Five-term identities
 
-[`nyWedgeGen_fiveTerm`](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanAnalytic.lean#L2745) proves the five-term identity for the wedge $\nu$ that specifies the regulator, with principal logarithms everywhere on $\mathbb C\setminus\{0,1\}$. [`blochWigner_fiveTerm`](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanAnalytic.lean#L2819) deduces the identity for the Bloch–Wigner function. [`nyWedgeGen_orbit3`](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanAnalytic.lean#L1778) proves that $\nu$ does not change under $z\mapsto 1-1/z$.
+[`nyWedgeGen_fiveTerm`](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanAnalytic.lean#L2745) proves the five-term identity for the wedge $\nu$ that specifies the regulator, with principal logarithms everywhere on $`\mathbb C\setminus\{0,1\}`$. [`blochWigner_fiveTerm`](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanAnalytic.lean#L2819) deduces the identity for the Bloch–Wigner function. [`nyWedgeGen_orbit3`](20261215-ramakrishnan-degree3-lean/lean/RamakrishnanAnalytic.lean#L1778) proves that $\nu$ does not change under $z\mapsto 1-1/z$.
 
 ### Construction of the regulator
 
